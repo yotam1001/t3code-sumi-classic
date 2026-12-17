@@ -73,7 +73,7 @@
 
 /* Details card and work log: slips of toned paper, marked in vermilion. */
 [data-thread-details-card] { background-color: #e5dbc6ee !important; border-color: #2a211824 !important; }
-[data-timeline-row-kind='work'], [data-timeline-row-kind='work-toggle'], [data-timeline-row-kind='work-live'], [data-timeline-row-kind='thinking'], [data-timeline-row-kind='viewed-images'] {
+[data-timeline-row-kind='work'], [data-timeline-row-kind='work-live'], [data-timeline-row-kind='thinking'], [data-timeline-row-kind='viewed-images'] {
   background: #e9dfcaf0; border-left: 2px solid #a8462f99; border-radius: 2px; color: #3d342b;
   box-shadow: 0 1px 3px #2a21181f;
   backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); font-size: 12.5px;
@@ -111,6 +111,34 @@
 :is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) :is(p, li, span, strong, em, div) { color: #f0ead9 !important; }
 :is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) code { color: #e8c98f !important; }
 /* BUBBLES:END */
+
+/* Pages an agent renders into the chat (html_render) sit in a transparent frame: put them on the
+   same sheet of paper as a reply, so their text never lands on bare ink. */
+[data-timeline-row-kind='html-render'] iframe {
+  background-color: #eee6d4f2 !important; background-image: var(--og-washi) !important;
+  border-radius: 3px !important; box-shadow: 0 1px 2px #2a211826, 0 6px 18px #2a21181f !important;
+}
+
+/* The "Activity" toggle is only a label: keep it a small tab of paper, not a full-width empty strip. */
+[data-timeline-row-kind='work-toggle'] { background: none !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[data-timeline-row-kind='work-toggle'] button {
+  width: fit-content; background: #e9dfcaf0 !important; color: #3d342b !important;
+  border-left: 2px solid #a8462f99 !important; border-radius: 2px !important; box-shadow: 0 1px 3px #2a21181f !important;
+}
+
+/* Lists and settings (issues, pull requests, usage, workflows, settings, projects) are dense text:
+   fade the painting to a faint wash there, so every row reads. Conversations keep the full scene. */
+.og-scene { transition: opacity .5s ease !important; }
+html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
+
+/* Send: a vermilion seal on the paper composer, so it reads as the one action to take. */
+[data-chat-composer-form] button[type='submit'] {
+  background: #a8462f !important; color: #f6eedd !important;
+  box-shadow: 0 1px 2px #2a211840, inset 0 0 0 1px #ffffff26 !important;
+}
+[data-chat-composer-form] button[type='submit']:hover:not(:disabled) { background: #923a26 !important; }
+[data-chat-composer-form] button[type='submit']:disabled { background: #a8462f73 !important; color: #f6eeddcc !important; }
+[data-chat-composer-form] button[type='submit'] svg { color: inherit !important; stroke: currentColor !important; }
 
 /* Code: toned paper with a faint ink crackle. */
 .chat-markdown pre {

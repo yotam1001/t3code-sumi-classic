@@ -1,6 +1,42 @@
-# Sumi, a living theme for T3 Code
+# Sumi for Classic
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/yotam1001)
+
+A fork of [Sumi](https://github.com/yotam1001/t3code-sumi) for T3 Code's **custom frontends**, such as the unofficial "Classic" frontend (View > Use Custom Frontend…). A custom frontend replaces the interface that Sumi's `install.py` patches, so plain Sumi shows only its colors there. This fork installs the full theme into the frontend folder and puts it back after every frontend update.
+
+## Install on a custom frontend (Windows)
+
+You need Python 3.9 or newer, and Git for Windows for `update`.
+
+```
+git clone https://github.com/yotam1001/t3code-sumi-classic
+cd t3code-sumi-classic
+python frontend.py                 # install Sumi into the Classic frontend folder
+python frontend.py autostart on    # put Sumi back automatically after every Classic update
+```
+
+Then pick **Sumi** in T3 Code's theme menu. T3 Code reloads by itself whenever the theme is installed.
+
+| Command | What it does |
+| --- | --- |
+| `python frontend.py` | Install or update Sumi in the frontend |
+| `python frontend.py autostart on` / `off` | Start, or stop starting, a small background watcher at sign-in. It puts Sumi back seconds after the frontend downloads a new build. |
+| `python frontend.py update` | Download the latest Classic build (with a fix for Git Bash's curl on Windows), then put Sumi back |
+| `python frontend.py status` | Is Sumi installed? Is the watcher set to start? |
+| `python frontend.py restore` | Remove Sumi from the frontend |
+
+The default folder is `~/.local/share/classic-frontend`. Add another folder path at the end of any command to use a different frontend.
+
+What this fork changes, compared with Sumi:
+
+- Pages that an agent renders into the chat sit on a sheet of paper, not on the bare painting.
+- The send button is a vermilion seal that reads as the action to take.
+- The "Activity" toggle is a small paper tab, not a full-width empty strip.
+- Lists and settings (issues, pull requests, usage, workflows, settings, projects) fade the painting to a faint wash, so every row reads. Conversations keep the full scene.
+
+Everything below is the original Sumi README; `install.py` still installs Sumi into T3 Code's built-in interface.
+
+---
 
 An ink-wash landscape on brown paper that reacts to the agent. Mist drifts through the valley, geese cross the sky, and a pine on the cliff sways in the wind. While the agent works, the wind picks up. Every message you send is written out in your bubble with a gold pen nib.
 

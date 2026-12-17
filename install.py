@@ -157,7 +157,8 @@ def build():
     css = (ROOT / 'sumi' / 'theme.css').read_text(encoding='utf-8')
     theme = MARKER.decode() + ' https://github.com/yotam1001/t3code-sumi */\n' + scope_css(css, THEME_ID) + '\n/* End T3 Sumi theme */\n'
     scene = (ROOT / 'sumi' / 'scene.js').read_text(encoding='utf-8')
-    engine = (ROOT / 'engine' / 'scene-host.js').read_text(encoding='utf-8') + \
+    engine = (ROOT / 'engine' / 'scene-host.js').read_text(encoding='utf-8') + '\n' + \
+        (ROOT / 'engine' / 'route-view.js').read_text(encoding='utf-8') + \
         '\ntry {\n' + scene + '\n} catch (e) { console.warn("Sumi scene", e); }\n'
     return theme.encode('utf-8'), engine.encode('utf-8')
 
