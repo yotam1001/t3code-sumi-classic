@@ -256,6 +256,15 @@
 [data-settings-pane] [data-slot='settings-group'] > * { border-color: #2a211824 !important; }
 [data-settings-pane] [role='switch'][data-checked] { background-color: #a8462f !important; }
 [data-settings-pane] [role='switch'][data-unchecked] { background-color: #2a211833 !important; }
+/* Usage opens on top of the chat like settings: give it the same solid paper so the conversation
+   and its title bar no longer show through behind the meters and chart. */
+[data-usage-pane] {
+  background-color: #e9e0cb !important; background-image: var(--og-washi) !important; opacity: 1 !important;
+}
+[data-usage-pane] [data-usage-title] {
+  font-family: 'Sitka Heading', 'Sitka Subheading', 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif !important;
+  color: #8f3a27 !important; letter-spacing: .02em;
+}
 [data-issue-row]:hover, [data-preview-row]:hover { background: #2a211812 !important; }
 
 /* The empty lower-left corner of the painting carries an inscription and the painter's seal, the way a
@@ -281,7 +290,7 @@
 /* Lists and settings (issues, pull requests, usage, workflows, settings, projects) are dense text:
    fade the painting to a faint wash there, so every row reads. Conversations keep the full scene. */
 .og-scene { transition: opacity .5s ease !important; }
-html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
+html[data-sumi-view='page'] .og-scene, html:has([data-app-modal]) .og-scene { opacity: .12 !important; }
 
 /* Send: a vermilion seal on the paper composer, so it reads as the one action to take. */
 [data-chat-composer-form] button[type='submit'] {
