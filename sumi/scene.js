@@ -16,6 +16,7 @@ __ogScenes.register('sumi', ({ canvas }) => {
   const sh = __ogShader(canvas, `
 uniform vec2 uRes; uniform float uTime, uWork, uBusy, uType, uPulse, uHour, uDpr; uniform vec2 uMouse;
 uniform float uGust, uFlow, uPineOn, uArtOn;
+uniform float uBass, uMusic;   // live music from the system audio meter (0 when silent or off)
 uniform sampler2D uPine, uLand, uSand, uBoats;   // ink density of brush paintings (white paper = 0)
 // sample a painting placed with its lower-left corner at o and size sz (in screen-height units)
 float art(sampler2D s, vec2 q, vec2 o, vec2 sz){ vec2 p = (q - o) / sz;
@@ -97,9 +98,24 @@ void main(){
       float ph = fract(t * (.0016 - .0003 * fi) + flow * .004 + h11(fi * 4.7 + 1.3));
       float bx = mix(asp - .44 - bh * 3.2, asp - 1.18, ph);
       float vis = smoothstep(0., .1, ph) * smoothstep(1., .88, ph);
-      float d = boatInk(q, fi, vec2(bx, by + .0025 * sin(t * .7 + fi * 2.1)), bh);
+      float bob = (.0025 + .004 * uBass) * sin(t * (.7 + .5 * uMusic) + fi * 2.1);
+      float d = boatInk(q, fi, vec2(bx, by + bob), bh);
       float tone = fi > 1.5 ? .55 : 1.;
       col = mix(col, inkAt(.2 + .8 * d * tone), clamp(d * .95 * tone, 0., .95) * vis);
+      // rings on the water around the hull, seen at a low angle (flattened); always a faint lap of water,
+      // and with music playing the bass sends them further out and darker, a broken dry-brush line
+      if (fi < 1.5) {
+        vec2 rc = vec2(bx + bh * 1.6, by + bh * .08);
+        for (int r = 0; r < 3; r++) {
+          float fr = float(r);
+          float rp = fract(t * (.16 + .1 * uMusic) + fr / 3. + fi * .37);
+          float R = bh * (.9 + rp * (1.6 + 2.6 * uBass));
+          float e = length((q - rc) * vec2(1., 5.5));
+          float ring = exp(-pow((e - R) / (.0022 + .002 * rp), 2.)) * step(q.y, rc.y + .002);
+          float dry = smoothstep(.35, .75, vn(vec2(q.x * 160. + fr * 7., q.y * 40.)));
+          col = mix(col, inkAt(.45), ring * dry * (1. - rp) * (.10 + .32 * uBass) * vis * tone);
+        }
+      }
     }
     // the wind made visible: mist streaming leftward along the shore and through the peaks
     vec2 mp = vec2((q.x + flow * 1.5) * mix(1.4, .8, wind), q.y * 6.);
@@ -157,8 +173,8 @@ void main(){
   col *= 1. - dot(vu, vu) * .15;
   col += (h21(frag) - .5) * .012;
   gl_FragColor = vec4(col, 1.);
-}`, ['uGust', 'uFlow', 'uPine', 'uPineOn', 'uLand', 'uSand', 'uBoats', 'uArtOn']);
-  let gust = .3, flow = 0;
+}`, ['uGust', 'uFlow', 'uPine', 'uPineOn', 'uLand', 'uSand', 'uBoats', 'uArtOn', 'uBass', 'uMusic']);
+  let gust = .3, flow = 0, bass = 0, mus = 0;
   // the paintings arrive as grey ink-density images and are uploaded to their own texture units
   const gl = sh.gl;
   const textures = [];
@@ -274,14 +290,18 @@ void main(){
     fps: 30, scale: .8,
     resize: sh.resize,
     frame(t, dt, s) {
-      const want = .3 + .7 * s.working + .15 * Math.max(0, Math.sin(t * .13)) * Math.sin(t * .41);
+      // music is a breeze through the pines: the swell of a song raises the wind a little, so the boughs
+      // and the mist move with it; the bass alone stirs the water
+      const m = window.__sumiMusic || { bass: 0, level: 0 };
+      bass += (m.bass - bass) * (1 - Math.exp(-dt * 8)); mus += (m.level - mus) * (1 - Math.exp(-dt * .8));
+      const want = .3 + .7 * s.working + .32 * mus + .15 * Math.max(0, Math.sin(t * .13)) * Math.sin(t * .41);
       gust += (want - gust) * (1 - Math.exp(-dt * .6));
       flow += dt * (.03 + .11 * gust);
       if (s.pulse > .95 && lastPulse <= .95) startPen();  // a message was really sent
       lastPulse = s.pulse;
       drawPen(t);
       sh.draw(t, s, (gl, u) => {
-        gl.uniform1f(u.uGust, gust); gl.uniform1f(u.uFlow, flow);
+        gl.uniform1f(u.uGust, Math.min(1, gust)); gl.uniform1f(u.uFlow, flow); gl.uniform1f(u.uBass, bass); gl.uniform1f(u.uMusic, mus);
         ['uPine', 'uLand', 'uSand', 'uBoats'].forEach((n, unit) => {
           gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, textures[unit]); gl.uniform1i(u[n], unit);
         });

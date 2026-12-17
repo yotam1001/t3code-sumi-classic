@@ -38,6 +38,9 @@ What this fork changes, compared with Sumi:
 - Three Gemini-painted fishing boats drift slowly across the open water of the main painting, carried by the same wind as the mist and the pine.
 - Questions from an agent and the background-task tray open on solid paper above the composer.
 - The painting's empty lower-left corner is signed with a brushed inscription, 松風入夢 ("wind in the pines enters the dream"), and a vermilion seal.
+- Section names have their own pigment: vermilion for "Needs you", indigo for "Working", pine for "Idle", ochre for "Pinned", wisteria for "Snoozed".
+- Music. Turn on Settings > Appearance > "Sync minimap to system audio" and the painting listens: a song's swell is a breeze through the pine and the mist, the bass sends rings out over the water from the boats and rocks them, and plum petals fall from the branch on the scroll on the beat.
+- Quiet motion, all left out when Windows asks for reduced motion: a message that arrives while you watch soaks into the paper like wet ink, plum petals drift down the scroll now and then, section underlines are brushed in, the selected thread's mark bleeds down, the inscription is written top to bottom and the seal pressed when a conversation opens, and the send button presses like a seal.
 
 Everything below is the original Sumi README; `install.py` still installs Sumi into T3 Code's built-in interface.
 
