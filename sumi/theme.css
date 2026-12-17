@@ -57,30 +57,42 @@
    narrow silk side borders, and aged kozo paper in the middle where the threads are written. */
 [data-slot='sidebar-inner'] {
   position: relative;
-  padding: 44px 9px 50px !important;
-  background-color: #e4d8bd !important;
+  padding: 72px 10px 50px !important;
+  background-color: #e6dbc2 !important;
   background-image:
-    /* silk bands at top and bottom, each edged with a thin ink line */
-    linear-gradient(to bottom, #6f7f6a 0 30px, #2a211866 30px 31px, transparent 31px calc(100% - 37px), #2a211866 calc(100% - 37px) calc(100% - 36px), #6f7f6a calc(100% - 36px)),
-    /* a faint woven pattern on the silk */
-    repeating-linear-gradient(45deg, #ffffff10 0 2px, transparent 2px 5px),
-    /* age: a warm stain gathering toward the edges of the paper */
-    radial-gradient(120% 70% at 50% 50%, transparent 55%, #8a6a3a26 100%),
+    /* the hanging cord, from the top roller's ends up to a gold nail in the wall */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M14 30 L50 5 L86 30' fill='none' stroke='%233a2a1c' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 5px, #d9bf7f 0 1.5px, #b39556 2px 3px, #6e5a2e 3.5px, transparent 4px),
+    /* the wall above the scroll, in the painting's paper tone */
+    linear-gradient(#c7b28e, #c7b28e),
+    /* top mounting: dark silk, a thin gold brocade strip (ichimonji), then an ink hairline at the paper */
+    linear-gradient(to bottom, #2f3a33 0, #43503f 10px, #3a4636 18px, #b39556 18px 21px, #6e5a2e 21px 22px, transparent 22px),
+    /* bottom mounting, the same, mirrored and a little taller (heaven above, earth below) */
+    linear-gradient(to top, #2f3a33 0, #43503f 16px, #3a4636 38px, #b39556 38px 41px, #6e5a2e 41px 42px, transparent 42px),
+    /* narrow silk side borders with the same gold edge */
+    linear-gradient(to right, #3a4636 0 4px, #b39556aa 4px 6px, transparent 6px calc(100% - 6px), #b39556aa calc(100% - 6px) calc(100% - 4px), #3a4636 calc(100% - 4px)),
+    /* age: a warm stain that gathers toward the edges of the paper */
+    radial-gradient(130% 75% at 50% 50%, transparent 58%, #8a6a3a2e 100%),
     var(--og-washi) !important;
-  box-shadow: inset 7px 0 0 #6f7f6a, inset 8px 0 0 #2a211840, inset -7px 0 0 #6f7f6a, inset -8px 0 0 #2a211840, 3px 0 14px #2a211833 !important;
+  background-size: 100% 30px, 100% 30px, 100% 30px, 100% calc(100% - 43px), 100% 100%, 100% calc(100% - 30px), 100% 100%, 180px 180px !important;
+  background-position: 0 0, 0 0, 0 0, 0 43px, 0 0, 0 30px, 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat !important;
+  box-shadow: 4px 0 16px #2a211840 !important;
   border-right: 0 !important;
 }
 /* the rollers: dark lacquered wood with a highlight, and round end knobs that stick out past the silk */
 [data-slot='sidebar-inner']::before, [data-slot='sidebar-inner']::after {
-  content: ''; position: absolute; left: -2px; right: -2px; height: 13px; pointer-events: none; z-index: 2;
-  border-radius: 7px;
+  content: ''; position: absolute; left: 0; right: 0; height: 13px; pointer-events: none; z-index: 2;
+  border-radius: 3px;
   background:
-    radial-gradient(circle at 6px 50%, #5a3a22 0 5px, #2b1a0e 5.5px 6.5px, transparent 7px),
-    radial-gradient(circle at calc(100% - 6px) 50%, #5a3a22 0 5px, #2b1a0e 5.5px 6.5px, transparent 7px),
-    linear-gradient(to bottom, #2b1a0e, #6b4527 30%, #8a5d36 45%, #4a2e18 75%, #24160b);
-  box-shadow: 0 2px 4px #1a110a66;
+    /* gold end caps */
+    linear-gradient(to bottom, #6e5a2e, #d9bf7f 35%, #b39556 55%, #6e5a2e) left / 7px 100% no-repeat,
+    linear-gradient(to bottom, #6e5a2e, #d9bf7f 35%, #b39556 55%, #6e5a2e) right / 7px 100% no-repeat,
+    /* lacquered wood with a soft highlight */
+    linear-gradient(to bottom, #24160b, #5c3b20 28%, #8a5d36 42%, #4a2e18 72%, #1e1209);
+  box-shadow: 0 2px 5px #1a110a73;
 }
-[data-slot='sidebar-inner']::before { top: 0; }
+[data-slot='sidebar-inner']::before { top: 30px; }
 [data-slot='sidebar-inner']::after { bottom: 0; }
 /* the writing on the scroll: a brush-like serif for titles and section names */
 [data-slot='sidebar-inner'] [data-thread-item] { font-family: 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif; }
