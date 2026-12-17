@@ -26,7 +26,7 @@
 :is([aria-label='Conversation'], [data-message-role='assistant']) .chat-markdown:not([data-message-role='user'] *), [data-slot='composer-host'], [data-thread-details-card], [data-slot='sidebar-inner'],
 [data-slot='popover-popup'], [data-slot='menu-popup'], [data-slot='dialog-popup'], [data-slot='select-popup'] {
   background-image: var(--og-washi) !important;
-  backdrop-filter: blur(2px) !important; -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;   /* blurring the live painting cost a redraw per frame */
 }
 /* Every text block in the conversation (replies, notes) sits on paper; the box itself is set in BUBBLES below. */
 :is([aria-label='Conversation'], [data-message-role='assistant']) .chat-markdown:not([data-message-role='user'] *) {
@@ -131,7 +131,7 @@
 [data-timeline-row-kind='work'], [data-timeline-row-kind='work-live'], [data-timeline-row-kind='thinking'], [data-timeline-row-kind='viewed-images'] {
   background: #e9dfcaf0; border-left: 2px solid #a8462f99; border-radius: 2px; color: #3d342b;
   box-shadow: 0 1px 3px #2a21181f;
-  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); font-size: 12.5px;
+  font-size: 12.5px;
 }
 /* BUBBLES:START */
 /* shared reset: no scroll mount, no lacquer ornaments */
@@ -146,10 +146,8 @@
 :is([aria-label='Conversation'], [data-message-role='assistant']) .chat-markdown:not([data-message-role='user'] *) {
   padding: 20px 30px 22px 44px !important; border-radius: 0 !important;
   background-color: #eee6d4f2 !important; background-image: var(--og-washi) !important;
-  box-shadow: none !important; filter: drop-shadow(0 6px 12px #2a21181f);
-  -webkit-mask: linear-gradient(to right, #0000, #000 7px, #000 calc(100% - 7px), #0000),
-                linear-gradient(#0000, #000 6px, #000 calc(100% - 6px), #0000);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+  border-radius: 3px !important;
+  box-shadow: 0 0 7px 2px #eee6d4a6, 0 6px 14px #2a211824 !important;   /* soft deckled edge and lift */
 }
 :is([aria-label='Conversation'], [data-message-role='assistant']) .chat-markdown:not([data-message-role='user'] *)::before {
   content: ''; position: absolute; left: 17px; top: 19px; height: 74px; width: 11px; pointer-events: none;
@@ -189,7 +187,7 @@
 .dropdown-glass, .dialog-glass, .surface-glass, .alert-glass,
 [data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='dialog-popup'] {
   background-color: #ece3cf !important; background-image: var(--og-washi) !important;
-  backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   border-color: #2a211833 !important; color: #1e1a16;
 }
 .dropdown-glass, .dialog-glass, [data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='dialog-popup'] {
@@ -205,7 +203,7 @@
    parts inside it take their paper from the pill. */
 [data-chat-composer-stack] [data-activity='frame'] {
   background-color: #ece3cf !important; background-image: var(--og-washi) !important;
-  backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   color: #1e1a16; border-color: #2a211833 !important;
   box-shadow: 0 2px 4px #2a211826, 0 10px 28px -8px #2a211852 !important;
 }
@@ -238,8 +236,8 @@
    through), the column of settings is a lighter sheet with a deckled shadow, and its headings are
    brushed in vermilion ink. */
 [data-settings-pane][data-workspace-area] { background-color: #ddd0b4 !important; opacity: 1 !important; }
-[data-settings-pane] [data-settings-list-scroll] > [class*='max-w-2xl']:has(nav, section, [data-slot='settings-group']),
-[data-settings-pane] [data-settings-step-layer] [class*='max-w-2xl']:has(nav, section, [data-slot='settings-group']) {
+[data-settings-pane] [data-settings-list-scroll] > [class*='max-w-2xl']:has(> nav, > section, > div > section, > [data-slot='settings-group'], > div > [data-slot='settings-group']),
+[data-settings-pane] [data-settings-step-layer] [class*='max-w-2xl']:has(> nav, > section, > div > section, > [data-slot='settings-group'], > div > [data-slot='settings-group']) {
   margin-top: 14px; margin-bottom: 28px; padding: 22px 30px 34px !important;
   background-color: #f5eee0 !important; background-image: var(--og-washi) !important;
   border: 1px solid #2a21182e; border-radius: 6px;
@@ -302,13 +300,20 @@ html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
 
 /* Small labels that sit straight on the painting (work toggles, dividers, timestamps) get a soft
    halo of paper, the way a painter leaves a margin around an inscription, so they stay legible over ink. */
-[aria-label='Conversation'] :is(span, button, p, time):not(:is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) *) {
-  text-shadow: 0 0 2px #e6dbc5, 0 0 4px #e6dbc5, 0 0 8px #e6dbc5, 0 0 14px #e6dbc5cc, 0 0 22px #e6dbc599;
+[aria-label='Conversation'] :is(span, button, p, time):not(:is(.chat-markdown, pre, code, [data-timeline-row-kind='work'], [data-timeline-row-kind='work-live'], [data-timeline-row-kind='thinking'], [data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) *) {
+  text-shadow: 0 0 3px #e6dbc5, 0 0 6px #e6dbc5, 0 0 14px #e6dbc5bb;
 }
 
 /* "Worked for…" toggles sit on the painting: give each a small tab of paper so it reads over dark ink. */
 [aria-label='Conversation'] button[aria-expanded][data-scroll-anchor-ignore] {
   background: #e9dfcaeb !important; color: #4a4036 !important; box-shadow: 0 1px 3px #2a211826;
+}
+/* ...but not a second tab inside a row that is already a paper tab: one shape, not a pill in a box */
+:is([data-timeline-row-kind='work-live'], [data-timeline-row-kind='turn-fold'], [data-timeline-row-kind='work'], [data-timeline-row-kind='thinking']) button[aria-expanded][data-scroll-anchor-ignore] {
+  background: transparent !important; box-shadow: none !important;
+}
+:is([data-timeline-row-kind='work-live'], [data-timeline-row-kind='turn-fold'], [data-timeline-row-kind='work'], [data-timeline-row-kind='thinking']) button[aria-expanded][data-scroll-anchor-ignore]:hover {
+  background: #2a211812 !important;
 }
 
 /* Status lines that would otherwise sit bare on the painting ("Working for...", "Thinking",
@@ -350,7 +355,7 @@ html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
     transform-origin: center top; animation: sumi-bleed .5s cubic-bezier(.2, .7, .2, 1) both;
   }
   /* rows take their wash of ink gradually, not with a click */
-  [data-slot='sidebar-inner'] [data-thread-item] * { transition: background-color .28s ease, color .28s ease; }
+  [data-slot='sidebar-inner'] [data-thread-item] > :is(a, button, div) { transition: background-color .28s ease, color .28s ease; }
   /* the inscription is brushed top to bottom when a conversation opens, then the seal is pressed */
   [data-workspace-area='conversation']::after {
     -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 60%); mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);

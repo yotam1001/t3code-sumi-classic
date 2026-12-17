@@ -75,9 +75,11 @@ void main(){
     float env = smoothstep(.0, .08, s) * smoothstep(.42, .12, s);
     float w = .007 * env + .0006;
     float dy = abs(q.y - yc);
-    float bristle = smoothstep(.35, .7, vn(vec2(q.x * 26., (q.y - yc) * 1100.)));
-    float a = (1. - smoothstep(w * .4, w, dy)) * bristle * env * (.10 + .22 * wind);
-    col = mix(col, inkAt(.3), a);
+    if (dy < w && env > 0.) {
+      float bristle = smoothstep(.35, .7, vn(vec2(q.x * 26., (q.y - yc) * 1100.)));
+      float a = (1. - smoothstep(w * .4, w, dy)) * bristle * env * (.10 + .22 * wind);
+      col = mix(col, inkAt(.3), a);
+    }
   }
 
   // ---- the landscape: one splashed-ink painting built on a single "dragon vein" (Wang Yuanqi): a dark
@@ -128,25 +130,28 @@ void main(){
       // rings on the water around the hull, seen at a low angle (flattened); always a faint lap of water,
       // and with music playing the bass sends them further out and darker, a broken dry-brush line
       if (fi < 1.5) {
-        vec2 rc = vec2(bx + bh * 1.6, by + bh * .08);
-        for (int r = 0; r < 3; r++) {
+        vec2 rc = vec2(bx + bh * 1.6, by + bh * .08), rd = q - rc;
+        float e = length(rd * vec2(1., 5.5));
+        if (rd.y <= .002 && e < bh * (2.6 + 2.6 * uBass) + .015) for (int r = 0; r < 3; r++) {
           float fr = float(r);
           float rp = fract(t * (.16 + .1 * uMusic) + fr / 3. + fi * .37);
           float R = bh * (.9 + rp * (1.6 + 2.6 * uBass));
-          float e = length((q - rc) * vec2(1., 5.5));
-          float ring = exp(-pow((e - R) / (.0022 + .002 * rp), 2.)) * step(q.y, rc.y + .002);
+          if (abs(e - R) > .012) continue;
+          float ring = exp(-pow((e - R) / (.0022 + .002 * rp), 2.));
           float dry = smoothstep(.35, .75, vn(vec2(q.x * 160. + fr * 7., q.y * 40.)));
           col = mix(col, inkAt(.45), ring * dry * (1. - rp) * (.10 + .32 * uBass) * vis * tone);
         }
       }
     }
     // the wind made visible: mist streaming leftward along the shore and through the peaks
-    vec2 mp = vec2((q.x + flow * 1.5) * mix(1.4, .8, wind), q.y * 6.);
-    mp.x += .5 * fbm3(mp * .5 + vec2(flow * .2, 0.));
-    float m = fbm(mp + vec2(0., sin(q.x * 2. + t * .2) * .2));
     float bands = exp(-pow((q.y - .47) / (.05 + .015 * wind), 2.)) + .6 * exp(-pow((q.y - .62) / .045, 2.));
     bands *= smoothstep(asp - .25, asp - .7, q.x);                  // keep the near rock and pine clear
-    col = mix(col, paper, clamp(bands * smoothstep(.32, .72, m), 0., .9));
+    if (bands > .003) {
+      vec2 mp = vec2((q.x + flow * 1.5) * mix(1.4, .8, wind), q.y * 6.);
+      mp.x += .5 * fbm3(mp * .5 + vec2(flow * .2, 0.));
+      float m = fbm(mp + vec2(0., sin(q.x * 2. + t * .2) * .2));
+      col = mix(col, paper, clamp(bands * smoothstep(.32, .72, m), 0., .9));
+    }
     // wild geese descending across the open water toward the shore; more of them while agents work
     vec2 so = vec2(asp * .30, .30), ssz = vec2(.80, .40);
     float g = mod(t * .010, 1.3) - .35;
@@ -163,7 +168,7 @@ void main(){
   if (uPineOn > .5) {
     float H = .62, W = H * .858;                                   // trunk foot set into the rock's top
     vec2 p = (q - vec2(asp - .647, .165)) / vec2(W, H);
-    if (p.x > -.12 && p.x < 1.12 && p.y < 1.03) {
+    if (p.x > -.12 && p.x < 1.12 && p.y > -.02 && p.y < 1.03) {
       float v = clamp(p.y, 0., 1.);
       // a pine is stiff: the trunk stays put and only the crown sways, as one piece, slowly; a gust
       // reaches the higher boughs a moment later, and the needle pads flutter a little in it
@@ -174,8 +179,10 @@ void main(){
       vec2 tc = vec2(p.x + bend / W, 1. - p.y);
       if (tc.x > 0. && tc.x < 1. && tc.y > 0. && tc.y < 1.) {
         float d = texture2D(uPine, tc).r;
-        float soak = .92 + .16 * (fbm3(q * 60.) - .5);                 // ink drinks unevenly into the fibres
-        col = mix(col, inkAt(.2 + .8 * d), clamp(d * 1.08 * soak, 0., .97));
+        if (d > .004) {
+          float soak = .92 + .16 * (fbm3(q * 60.) - .5);               // ink drinks unevenly into the fibres
+          col = mix(col, inkAt(.2 + .8 * d), clamp(d * 1.08 * soak, 0., .97));
+        }
       }
     }
   }
@@ -186,6 +193,7 @@ void main(){
     float life = fract(h11(fi) + flow * (.22 + .1 * h11(fi * 2.)));
     vec2 lp = vec2(asp + .05 - life * (asp + .3), .62 - .3 * life * h11(fi * 5.) + .1 * h11(fi * 7.7) + .03 * sin(flow * 3. + fi));
     vec2 d = q - lp;
+    if (dot(d, d) > 1e-4) continue;
     float a = t * (1.5 + 2. * h11(fi)) + fi;
     d = mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
     float tumble = .35 + .65 * abs(cos(a * .7));
@@ -313,6 +321,9 @@ void main(){
   }
   return {
     fps: 30, scale: .8,
+    // the painting's drift is slow: 20 frames a second is enough when calm; full rate while an agent
+    // works, a message is written out, you type, or music plays
+    fpsFor(s) { return (pen || s.working > .05 || s.pulse > 0 || s.typing > 0 || mus > .05) ? 30 : 20; },
     resize: sh.resize,
     frame(t, dt, s) {
       // music is a breeze through the pines: the swell of a song raises the wind a little, so the boughs

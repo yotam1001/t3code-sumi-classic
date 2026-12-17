@@ -40,10 +40,11 @@
     // Enter in an empty composer, picking a menu item, switching threads or scrolling a long chat never fire it.
     let armedAt = -1e9, armedText = '', armedCount = 0;
     const norm = v => (v || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    const matches = () => {
+    const matches = () => {                       // only the newest few bubbles can be the one just sent
       if (!armedText) return 0;
+      const all = document.querySelectorAll(BUBBLE);
       let n = 0;
-      document.querySelectorAll(BUBBLE).forEach(b => { if (norm(b.textContent).includes(armedText)) n++; });
+      for (let i = Math.max(0, all.length - 3); i < all.length; i++) if (norm(all[i].textContent).includes(armedText)) n++;
       return n;
     };
     function arm() {
@@ -52,12 +53,16 @@
       if (!armedText) return;
       armedAt = performance.now(); armedCount = matches();
     }
+    let lastCheck = 0;
     function checkSend() {
-      if (performance.now() - armedAt > 8000) return;
+      const now = performance.now();
+      if (now - armedAt > 8000 || now - lastCheck < 200) return;
+      lastCheck = now;
       const n = matches();
       if (n > armedCount) { sentAt = performance.now(); armedAt = -1e9; }
     }
     function poll() {
+      if (document.hidden) return;
       target.working = document.querySelector('[data-timeline-row-kind="work-live"], [data-timeline-row-kind="working"]') ? 1 : 0;
       target.busy = target.working || document.querySelector('[data-sidebar-row="shelf:working"]') ? 1 : 0;
       const d = new Date();
@@ -104,8 +109,13 @@
         if (run.stopped) return;
         run.raf = requestAnimationFrame(frame);
         if (document.hidden) return;
-        if (now - run.last < 1000 / fps - 2) return;
-        const dt = Math.min(.1, (now - (run.last || now)) / 1000);
+        // the frame rate follows what there is to see: a scene may ask for fewer frames when calm, an
+        // unfocused window gets a slow trickle, and a list or settings page (painting faded or covered)
+        // gets one frame a second
+        const page = root.getAttribute('data-sumi-view') === 'page';
+        const want = page ? 1 : !document.hasFocus() ? Math.min(10, fps) : (scene.fpsFor ? scene.fpsFor(s) : fps);
+        if (now - run.last < 1000 / want - 2) return;
+        const dt = Math.min(.12, (now - (run.last || now)) / 1000);
         run.last = now;
         // pixel scenes render one texel per `pixel` CSS pixels and are upscaled without smoothing
         const dpr = scene.pixel ? 1 / scene.pixel : Math.min(2, devicePixelRatio || 1) * scale;
