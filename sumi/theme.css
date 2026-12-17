@@ -256,32 +256,15 @@
 [data-settings-pane] [data-slot='settings-group'] > * { border-color: #2a211824 !important; }
 [data-settings-pane] [role='switch'][data-checked] { background-color: #a8462f !important; }
 [data-settings-pane] [role='switch'][data-unchecked] { background-color: #2a211833 !important; }
-/* Usage opens on top of the chat like settings, so it gets the same desk and sheet: a solid desk
-   (the conversation no longer shows through), one sheet of paper holding the meters, the spend chart
-   and the provider rows, figures set in the serif, and quiet ink bars with a vermilion pace mark. */
+/* Usage opens on top of the chat: one plain, solid sheet of the same paper as the rest of the app,
+   so the conversation never shows through. The layout itself is left as the app draws it. */
 [data-usage-pane][data-workspace-area] {
-  background-color: #ddd0b4 !important; background-image: var(--og-washi) !important; opacity: 1 !important;
+  background-color: #e9e0cb !important; background-image: var(--og-washi) !important; opacity: 1 !important;
 }
-[data-usage-pane] > header { border-bottom: 1px solid #2a21181a; }
 [data-usage-pane] [data-usage-title] {
   font-family: 'Sitka Heading', 'Sitka Subheading', 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif !important;
-  font-size: 17px !important; color: #8f3a27 !important; letter-spacing: .02em;
+  color: #8f3a27 !important; letter-spacing: .02em;
 }
-[data-usage-pane] [data-usage-column] {
-  margin-top: 18px; margin-bottom: 32px; padding: 10px 20px 18px;
-  background-color: #f5eee0; background-image: var(--og-washi);
-  border: 1px solid #2a21182e; border-radius: 6px;
-  box-shadow: 0 1px 0 #ffffffa0 inset, 0 2px 4px #2a21181c, 0 22px 44px -18px #2a211866;
-}
-[data-usage-pane] [data-usage-section] + [data-usage-section] { border-top: 1px solid #2a21181f !important; }
-[data-usage-pane] :is([data-usage-meter-figure], [data-usage-stat-figure]) {
-  font-family: 'Sitka Display', 'Sitka Heading', 'Sitka Text', Georgia, serif; font-weight: 500;
-}
-[data-usage-pane] [data-usage-segment] { background: #2a21180a !important; box-shadow: inset 0 0 0 1px #2a21181f; }
-[data-usage-pane] [data-usage-fill] { background: linear-gradient(90deg, #2a211838, #2a211824) !important; }
-[data-usage-pane] [data-usage-tag] { background: transparent !important; color: #3b3128 !important; font-weight: 500; }
-[data-usage-pane] [data-usage-pace] { background: #a8462f !important; }
-[data-usage-pane] [data-usage-row-bar] { background: #2a211814 !important; }
 [data-issue-row]:hover, [data-preview-row]:hover { background: #2a211812 !important; }
 
 /* The empty lower-left corner of the painting carries an inscription and the painter's seal, the way a
