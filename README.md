@@ -32,7 +32,10 @@ What this fork changes, compared with Sumi:
 - Pages that an agent renders into the chat sit on a sheet of paper, not on the bare painting.
 - The send button is a vermilion seal that reads as the action to take.
 - The "Activity" toggle is a small paper tab, not a full-width empty strip.
-- Lists and settings (issues, pull requests, usage, workflows, settings, projects) fade the painting to a faint wash, so every row reads. Conversations keep the full scene.
+- Lists and settings (issues, pull requests, usage, workflows, settings, projects) are written on a sheet of paper over a faint wash of the painting, so every row reads. Conversations keep the full scene.
+- Menus, popovers, dialogs, alerts, the details card and the background-task tray are solid slips of paper instead of see-through glass.
+- The sidebar is a hanging scroll: lacquered wooden rollers, celadon silk mounting, aged paper, and serif thread titles. The selected thread gets an ink wash and a short vermilion mark that fits the thinner rows.
+- The painting's empty lower-left corner is signed with a brushed inscription, 松風入夢 ("wind in the pines enters the dream"), and a vermilion seal.
 
 Everything below is the original Sumi README; `install.py` still installs Sumi into T3 Code's built-in interface.
 

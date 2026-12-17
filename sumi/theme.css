@@ -53,17 +53,44 @@
 .chat-markdown blockquote { border-left: 3px solid #a8462f !important; }
 .chat-markdown a { color: #8f3a27 !important; text-decoration-color: #a8462f66 !important; }
 
-/* Sidebar: a strip of washi with a vermilion hanko seal. */
-[data-slot='sidebar-inner'] { position: relative; }
-[data-slot='sidebar-inner']::after {
-  content: '\98A8'; position: absolute; right: 16px; bottom: 14px; width: 26px; height: 26px;
-  display: grid; place-items: center; transform: rotate(-4deg);
-  font: 600 16px/1 'Yu Mincho', 'Hiragino Mincho ProN', 'MS Mincho', serif; color: #ece2cc;
-  background: #a8462f; border-radius: 3px; opacity: .92; pointer-events: none;
-  box-shadow: inset 0 0 0 2px #a8462f, inset 0 0 0 3px #ece2cc66;
+/* Sidebar: a hanging scroll. Lacquered wooden rollers top and bottom, celadon silk mounting bands,
+   narrow silk side borders, and aged kozo paper in the middle where the threads are written. */
+[data-slot='sidebar-inner'] {
+  position: relative;
+  padding: 44px 9px 50px !important;
+  background-color: #e4d8bd !important;
+  background-image:
+    /* silk bands at top and bottom, each edged with a thin ink line */
+    linear-gradient(to bottom, #6f7f6a 0 30px, #2a211866 30px 31px, transparent 31px calc(100% - 37px), #2a211866 calc(100% - 37px) calc(100% - 36px), #6f7f6a calc(100% - 36px)),
+    /* a faint woven pattern on the silk */
+    repeating-linear-gradient(45deg, #ffffff10 0 2px, transparent 2px 5px),
+    /* age: a warm stain gathering toward the edges of the paper */
+    radial-gradient(120% 70% at 50% 50%, transparent 55%, #8a6a3a26 100%),
+    var(--og-washi) !important;
+  box-shadow: inset 7px 0 0 #6f7f6a, inset 8px 0 0 #2a211840, inset -7px 0 0 #6f7f6a, inset -8px 0 0 #2a211840, 3px 0 14px #2a211833 !important;
+  border-right: 0 !important;
 }
+/* the rollers: dark lacquered wood with a highlight, and round end knobs that stick out past the silk */
+[data-slot='sidebar-inner']::before, [data-slot='sidebar-inner']::after {
+  content: ''; position: absolute; left: -2px; right: -2px; height: 13px; pointer-events: none; z-index: 2;
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 6px 50%, #5a3a22 0 5px, #2b1a0e 5.5px 6.5px, transparent 7px),
+    radial-gradient(circle at calc(100% - 6px) 50%, #5a3a22 0 5px, #2b1a0e 5.5px 6.5px, transparent 7px),
+    linear-gradient(to bottom, #2b1a0e, #6b4527 30%, #8a5d36 45%, #4a2e18 75%, #24160b);
+  box-shadow: 0 2px 4px #1a110a66;
+}
+[data-slot='sidebar-inner']::before { top: 0; }
+[data-slot='sidebar-inner']::after { bottom: 0; }
+/* the writing on the scroll: a brush-like serif for titles and section names */
+[data-slot='sidebar-inner'] [data-thread-item] { font-family: 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif; }
+/* the selected thread: a wash of ink with a short vermilion mark, drawn inside the row so it never bends */
 [data-thread-item] [aria-current='page'], [data-thread-item] [data-active='true'] {
-  background: #2a21180d !important; box-shadow: inset 3px 0 #a8462f;
+  background: #2a211814 !important; box-shadow: none !important;
+}
+[data-thread-item] [aria-current='page']::before, [data-thread-item] [data-active='true']::before {
+  content: ''; position: absolute; left: 2px; top: 25%; bottom: 25%; width: 3px; border-radius: 2px;
+  background: #a8462f; pointer-events: none;
 }
 [data-chat-header] h2 { font-weight: 600; font-size: 15px !important; }
 
@@ -124,6 +151,50 @@
 [data-timeline-row-kind='work-toggle'] button {
   width: fit-content; background: #e9dfcaf0 !important; color: #3d342b !important;
   border-left: 2px solid #a8462f99 !important; border-radius: 2px !important; box-shadow: 0 1px 3px #2a21181f !important;
+}
+
+/* Glass surfaces (menus, popovers, dialogs, alerts, the details card, the background-task tray) mix the
+   theme background with transparency, and Sumi's background is clear so the painting can show. Give
+   them solid slips of paper instead, so nothing written on them lands on ink. */
+.dropdown-glass, .dialog-glass, .surface-glass, .alert-glass,
+[data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='dialog-popup'] {
+  background-color: #ece3cf !important; background-image: var(--og-washi) !important;
+  backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important;
+  border-color: #2a211833 !important; color: #1e1a16;
+}
+.dropdown-glass, .dialog-glass, [data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='dialog-popup'] {
+  box-shadow: 0 2px 4px #2a211826, 0 16px 36px -8px #2a211852 !important;
+}
+.alert-glass[data-variant='error'] { border-left: 3px solid #a8231a !important; }
+.alert-glass[data-variant='warning'] { border-left: 3px solid #8f5306 !important; }
+/* menu rows: a clear ink wash on hover and on the chosen item */
+:is([data-slot='menu-popup'], [data-slot='select-popup']) :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option']):is(:hover, [data-highlighted]) { background: #2a21181a !important; }
+
+/* Pages that are not the conversation (issues, pull requests, settings, usage, workflows, projects)
+   are written on a sheet of paper: settings even opens on top of the chat, which used to show through. */
+[data-workspace-area]:not([data-workspace-area='conversation'], [data-workspace-area='composer'], [data-workspace-area='sidebar'], [data-workspace-area='details']) {
+  background-color: #e9e0cbf7 !important; background-image: var(--og-washi) !important;
+}
+[data-issue-row]:hover, [data-preview-row]:hover { background: #2a211812 !important; }
+
+/* The empty lower-left corner of the painting carries an inscription and the painter's seal, the way a
+   scroll painting is signed: "wind in the pines", brushed top to bottom, with a vermilion seal below. */
+[data-workspace-area='conversation'] { position: relative; }
+[data-workspace-area='conversation']::after {
+  content: '\677E\98A8\5165\5922'; position: absolute; left: 44px; bottom: 150px; pointer-events: none; z-index: 0;
+  writing-mode: vertical-rl; letter-spacing: .32em;
+  font: 400 30px/1 'KaiTi', 'STKaiti', 'Kaiti SC', 'Yu Mincho', 'MS Mincho', serif;
+  color: #1f1a15c7; text-shadow: 0 0 1px #1f1a1566;
+}
+[data-workspace-area='conversation']::before {
+  content: '\58A8'; position: absolute; left: 47px; bottom: 104px; width: 28px; height: 28px; pointer-events: none; z-index: 0;
+  display: grid; place-items: center; transform: rotate(-3deg);
+  font: 600 18px/1 'Yu Mincho', 'MS Mincho', serif; color: #ece2cc;
+  background: #a8462f; border-radius: 3px; opacity: .88;
+  box-shadow: inset 0 0 0 2px #a8462f, inset 0 0 0 3px #ece2cc66;
+}
+@media (max-width: 1100px) {
+  [data-workspace-area='conversation']::after, [data-workspace-area='conversation']::before { display: none; }
 }
 
 /* Lists and settings (issues, pull requests, usage, workflows, settings, projects) are dense text:
