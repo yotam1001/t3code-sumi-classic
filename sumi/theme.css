@@ -100,8 +100,16 @@
 [data-sidebar-row^='shelf:'] { position: relative; }
 [data-sidebar-row^='shelf:']::after {
   content: ''; position: absolute; left: 8px; bottom: 1px; width: 52px; height: 3px; border-radius: 3px; pointer-events: none;
-  background: linear-gradient(90deg, #1f1a15d9, #1f1a1580 60%, transparent);
+  background: linear-gradient(90deg, var(--sumi-shelf, #1f1a15) 0%, color-mix(in srgb, var(--sumi-shelf, #1f1a15) 50%, transparent) 60%, transparent);
 }
+/* each section has its own pigment: vermilion when you are needed, indigo while working, pine when idle,
+   ochre for pinned, wisteria for snoozed; settled threads stay in plain ink */
+[data-sidebar-row='shelf:needs'] { --sumi-shelf: #b23a22; }
+[data-sidebar-row='shelf:working'] { --sumi-shelf: #2d4a72; }
+[data-sidebar-row='shelf:idle'] { --sumi-shelf: #4c6b3c; }
+[data-sidebar-row='shelf:pinned'] { --sumi-shelf: #9a6b1f; }
+[data-sidebar-row='shelf:snoozed'] { --sumi-shelf: #6b5a7a; }
+[data-sidebar-row^='shelf:'] { color: color-mix(in srgb, var(--sumi-shelf, #1f1a15) 82%, #1e1a16) !important; }
 /* the writing on the scroll: a brush-like serif for titles and section names */
 [data-slot='sidebar-inner'] [data-thread-item] { font-family: 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif; }
 /* the selected thread: a wash of ink with a short vermilion mark, drawn inside the row so it never bends */
@@ -190,23 +198,64 @@
 /* menu rows: a clear ink wash on hover and on the chosen item */
 :is([data-slot='menu-popup'], [data-slot='select-popup']) :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option']):is(:hover, [data-highlighted]) { background: #2a21181a !important; }
 
-/* Cards that open above the composer (an agent's question, background tasks, details) are paper too:
-   both the card that holds them and each panel inside it. */
-[data-chat-composer-stack] :has(> [data-activity]),
-[data-chat-composer-stack] [data-activity]:not([hidden]) {
+/* The activity pill above the composer ("Working 3m", and the agent's question or the background tasks
+   when it opens) is paper. Only the pill itself: the full-width holder around it stays invisible, and the
+   parts inside it take their paper from the pill. */
+[data-chat-composer-stack] [data-activity='frame'] {
   background-color: #ece3cf !important; background-image: var(--og-washi) !important;
   backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important;
-  color: #1e1a16;
+  color: #1e1a16; border-color: #2a211833 !important;
+  box-shadow: 0 2px 4px #2a211826, 0 10px 28px -8px #2a211852 !important;
 }
-[data-chat-composer-stack] :has(> [data-activity]) {
-  border-color: #2a211833 !important; box-shadow: 0 2px 4px #2a211826, 0 16px 36px -8px #2a211852 !important;
+[data-chat-composer-stack] [data-activity]:not([data-activity='frame']) {
+  background-color: transparent !important; background-image: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
+
+/* Thread details (top right): a paper slip with ruled sections in place of the grey glass blocks. */
+[data-thread-details-card] {
+  border: 1px solid #2a211838 !important; border-top: 2px solid #a8462f !important;
+}
+[data-thread-details-card] :is([data-workspace-tray], [data-thread-relationships-panel]) { background: transparent !important; }
+[data-thread-details-card] :is([data-workspace-rows], [data-details-body]) {
+  background: #fbf6ea !important; border: 1px solid #2a21181f !important; border-radius: 8px !important;
+  box-shadow: inset 0 1px 0 #ffffff80 !important;
+}
+[data-thread-details-card] [data-thread-relationships-panel] { border-top: 1px dashed #2a211833 !important; }
+[data-thread-details-card] [data-details-heading] > :first-child,
+[data-thread-details-card] [data-thread-panel-run-context] button { font-family: 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif; }
+[data-thread-details-card] :is(button, a):hover { background: #2a211812 !important; }
+[data-thread-details-card] svg { color: #2a2118; }
 
 /* Pages that are not the conversation (issues, pull requests, settings, usage, workflows, projects)
    are written on a sheet of paper: settings even opens on top of the chat, which used to show through. */
 [data-workspace-area]:not([data-workspace-area='conversation'], [data-workspace-area='composer'], [data-workspace-area='sidebar'], [data-workspace-area='details']) {
   background-color: #e9e0cbf7 !important; background-image: var(--og-washi) !important;
 }
+/* Settings is a desk with one sheet of paper on it: the desk is solid (the chat no longer shows
+   through), the column of settings is a lighter sheet with a deckled shadow, and its headings are
+   brushed in vermilion ink. */
+[data-settings-pane][data-workspace-area] { background-color: #ddd0b4 !important; opacity: 1 !important; }
+[data-settings-pane] [data-settings-list-scroll] > [class*='max-w-2xl'],
+[data-settings-pane] [data-settings-step-layer] [class*='max-w-2xl'] {
+  margin-top: 14px; margin-bottom: 28px; padding: 22px 30px 34px !important;
+  background-color: #f5eee0 !important; background-image: var(--og-washi) !important;
+  border: 1px solid #2a21182e; border-radius: 6px;
+  box-shadow: 0 1px 0 #ffffffa0 inset, 0 2px 4px #2a21181c, 0 22px 44px -18px #2a211866;
+}
+[data-settings-pane] :is(h1, h2, [data-settings-list-group] > :first-child:not(button)) {
+  font-family: 'Sitka Heading', 'Sitka Subheading', 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif !important;
+  color: #8f3a27 !important; letter-spacing: .02em;
+}
+[data-settings-pane] [data-settings-list-group] {
+  background: #fffaf0b3; border: 1px solid #2a21181f; border-radius: 10px; padding: 4px; margin-bottom: 14px;
+}
+[data-settings-pane] [data-settings-list-link] { border-radius: 7px; }
+[data-settings-pane] [data-settings-list-link]:hover { background: #2a211812 !important; }
+[data-settings-pane] [data-settings-list-link-title] { color: #1e1a16; }
+[data-settings-pane] [data-slot='settings-group'] > * { border-color: #2a211824 !important; }
+[data-settings-pane] [role='switch'][data-checked] { background-color: #a8462f !important; }
+[data-settings-pane] [role='switch'][data-unchecked] { background-color: #2a211833 !important; }
 [data-issue-row]:hover, [data-preview-row]:hover { background: #2a211812 !important; }
 
 /* The empty lower-left corner of the painting carries an inscription and the painter's seal, the way a
