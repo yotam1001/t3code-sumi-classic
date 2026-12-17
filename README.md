@@ -34,7 +34,9 @@ What this fork changes, compared with Sumi:
 - The "Activity" toggle is a small paper tab, not a full-width empty strip.
 - Lists and settings (issues, pull requests, usage, workflows, settings, projects) are written on a sheet of paper over a faint wash of the painting, so every row reads. Conversations keep the full scene.
 - Menus, popovers, dialogs, alerts, the details card and the background-task tray are solid slips of paper instead of see-through glass.
-- The sidebar is a hanging scroll: lacquered wooden rollers, celadon silk mounting, aged paper, and serif thread titles. The selected thread gets an ink wash and a short vermilion mark that fits the thinner rows.
+- The sidebar is an unrolled handscroll: warm ivory paper hung on the painting's wall, rolled up at both ends into amber paper cylinders, with a Gemini-painted plum branch at its foot, ink-drawn icons, a brush stroke under each section name, and a short vermilion mark on the selected thread.
+- Three Gemini-painted fishing boats drift slowly across the open water of the main painting, carried by the same wind as the mist and the pine.
+- Questions from an agent and the background-task tray open on solid paper above the composer.
 - The painting's empty lower-left corner is signed with a brushed inscription, 松風入夢 ("wind in the pines enters the dream"), and a vermilion seal.
 
 Everything below is the original Sumi README; `install.py` still installs Sumi into T3 Code's built-in interface.
