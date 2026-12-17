@@ -227,7 +227,7 @@ void main(){
   // The sent message writes itself out: a canvas laid over the newest bubble hides the text not yet
   // written and carries a small pen nib along each line, left to right, line by line.
   let pen = null;
-  function endPen() { if (pen) { pen.c.remove(); pen = null; } }
+  function endPen() { if (pen) { cancelAnimationFrame(pen.raf); pen.c.remove(); pen = null; } }
   function measure(b) {                                   // the bubble's text lines, in viewport pixels
     const body = b.querySelector('[data-user-message-body]') || b, box = b.getBoundingClientRect();
     const lines = [], tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), rg = document.createRange();
@@ -256,6 +256,9 @@ void main(){
     b.appendChild(c);
     // the text stays hidden while the bubble slides in; the pen starts once it has settled
     pen = { b, c, x: c.getContext('2d'), t0: null, still: 0, lw: 0, lh: 0, ly: 0, bg: getComputedStyle(b).backgroundColor };
+    // the pen keeps its own clock at the display's full rate, apart from the slower painting behind it
+    const tick = now => { if (!pen) return; drawPen(now / 1000); if (pen) pen.raf = requestAnimationFrame(tick); };
+    pen.raf = requestAnimationFrame(tick);
   }
   function drawPen(t) {
     if (!pen) return;
@@ -263,13 +266,18 @@ void main(){
     const br = pen.b.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), x = pen.x;
     const W = Math.ceil(br.width * d), H = Math.ceil(br.height * d);
     if (pen.c.width !== W || pen.c.height !== H) { pen.c.width = W; pen.c.height = H; }
-    const m = measure(pen.b);
+    // measure the text lines only until the bubble settles, then keep them relative to the bubble,
+    // so each frame reads one rectangle instead of walking the text
+    let m;
+    if (pen.rel) m = { total: pen.rel.total, chars: pen.rel.chars, lines: pen.rel.lines.map(l => ({ top: l.top + br.top, bottom: l.bottom + br.top, left: l.left + br.left, right: l.right + br.left })) };
+    else m = measure(pen.b);
     if (!m.lines.length) { endPen(); return; }
     if (pen.t0 === null) {
       const same = Math.abs(br.width - pen.lw) < .5 && Math.abs(br.height - pen.lh) < .5 && Math.abs(br.top - pen.ly) < .5;
       pen.still = same ? pen.still + 1 : 0; pen.lw = br.width; pen.lh = br.height; pen.ly = br.top;
       if (pen.still >= 2) { pen.t0 = t; pen.dur = Math.min(2.6, Math.max(.9, m.chars * .034)); }
       else if (t - (pen.born = pen.born ?? t) > 1.5) { pen.t0 = t; pen.dur = 1.2; }  // never wait forever
+      if (pen.t0 !== null) pen.rel = { total: m.total, chars: m.chars, lines: m.lines.map(l => ({ top: l.top - br.top, bottom: l.bottom - br.top, left: l.left - br.left, right: l.right - br.left })) };
     }
     const el = pen.t0 === null ? 0 : t - pen.t0, u = pen.t0 === null ? 0 : Math.min(1, el / pen.dur);
     const lift = pen.t0 === null ? 0 : Math.max(0, el - pen.dur) / .45;   // after the last letter the nib lifts away
@@ -319,7 +327,7 @@ void main(){
     fps: 30, scale: .8,
     // the painting's drift is slow: 20 frames a second is enough when calm; full rate while an agent
     // works, a message is written out, you type, or music plays
-    fpsFor(s) { return (pen || s.working > .05 || s.pulse > 0 || s.typing > 0 || mus > .05) ? 30 : 20; },
+    fpsFor(s) { return (s.working > .05 || s.pulse > 0 || s.typing > 0 || mus > .05) ? 30 : 20; },
     resize: sh.resize,
     frame(t, dt, s) {
       // music is a breeze through the pines: the swell of a song raises the wind a little, so the boughs
@@ -331,7 +339,6 @@ void main(){
       flow += dt * (.03 + .11 * gust);
       if (s.pulse > .95 && lastPulse <= .95) startPen();  // a message was really sent
       lastPulse = s.pulse;
-      drawPen(t);
       sh.draw(t, s, (gl, u) => {
         gl.uniform1f(u.uGust, Math.min(1, gust)); gl.uniform1f(u.uFlow, flow); gl.uniform1f(u.uBass, bass); gl.uniform1f(u.uMusic, mus);
         ['uPine', 'uLand', 'uSand', 'uBoats', 'uRiver'].forEach((n, unit) => {
