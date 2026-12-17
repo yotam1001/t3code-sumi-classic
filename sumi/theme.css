@@ -174,6 +174,8 @@
   border-radius: 3px !important; box-shadow: 0 1px 2px #2a211826, 0 6px 18px #2a21181f !important;
 }
 
+/* The live "Activity" row is only as wide as what it holds: collapsed it is a small tab, not a strip. */
+[data-timeline-row-kind='work-live'] { width: fit-content; max-width: 100%; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 /* The "Activity" toggle is only a label: keep it a small tab of paper, not a full-width empty strip. */
 [data-timeline-row-kind='work-toggle'] { background: none !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 [data-timeline-row-kind='work-toggle'] button {
@@ -324,7 +326,6 @@ html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
 
 /* ---- Motion. Slow and physical, the way ink and paper behave; all of it is left out when the system
    asks for reduced motion. Petals and the music-driven painting are in engine/ambient.js and scene.js. */
-@keyframes sumi-soak { 0% { opacity: 0; filter: blur(2.4px); } 45% { opacity: .92; filter: blur(.6px); } 100% { opacity: 1; filter: none; } }
 @keyframes sumi-brush { 0% { transform: scaleX(0); opacity: .2; } 70% { opacity: 1; } 100% { transform: scaleX(1); opacity: 1; } }
 @keyframes sumi-bleed { 0% { transform: scaleY(0); opacity: .35; } 100% { transform: scaleY(1); opacity: 1; } }
 @keyframes sumi-write { 0% { -webkit-mask-position: 0 100%; mask-position: 0 100%; } 100% { -webkit-mask-position: 0 0; mask-position: 0 0; } }
@@ -342,8 +343,6 @@ html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* a message arriving while you watch soaks into the paper, blurred at first like wet ink */
-  [data-sumi-fresh] { animation: sumi-soak .95s cubic-bezier(.2, .7, .2, 1) both; }
   /* section names: the brush stroke is drawn left to right when the section appears */
   [data-sidebar-row^='shelf:']::after { transform-origin: left center; animation: sumi-brush .9s cubic-bezier(.3, .6, .2, 1) .15s both; }
   /* choosing a thread: the vermilion mark bleeds down from the top */
@@ -364,8 +363,6 @@ html[data-sumi-view='page'] .og-scene { opacity: .12 !important; }
   [data-chat-composer-form] button[type='submit']:active:not(:disabled) {
     transform: scale(.9) rotate(-2deg); box-shadow: inset 0 1px 3px #0000004d, 0 0 0 3px #a8462f26 !important;
   }
-  /* menus and popovers unfold like paper rather than snapping open */
-  :is([data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'])[data-open] { animation: sumi-soak .32s ease-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sumi-petals { display: none; }

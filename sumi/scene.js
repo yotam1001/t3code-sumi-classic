@@ -89,6 +89,29 @@ void main(){
     float land = art(uLand, q, lo, vec2(1.6, 1.));
     if (lo.x > 0.) land *= smoothstep(.0, .06, (q.x - lo.x) / 1.6);   // feather the left edge on very wide windows
     col = mix(col, inkAt(.15 + .85 * land), clamp(land * 1.02, 0., .95));
+    // the river: open water through the middle of the painting, where the boats float. A soft grey
+    // channel of diluted ink, darkest along its middle and feathered into the banks, crossed by broken
+    // current strokes that drift leftward with the wind (packed closer toward the far bank, the way
+    // water recedes), and a few pale glints where the light catches the moving surface
+    {
+      float rx = smoothstep(asp - 1.62, asp - 1.3, q.x) * smoothstep(asp - .16, asp - .4, q.x);
+      float y0 = .2 + .012 * sin(q.x * 2.3 + .7), y1 = .425 + .01 * sin(q.x * 1.7 + 2.1);   // banks
+      float rb = rx * smoothstep(y0, y0 + .035, q.y) * smoothstep(y1, y1 - .03, q.y);
+      if (rb > 0.) {
+        float clear = 1. - clamp(land * 2.5, 0., 1.);                      // never wash over painted ink
+        float near = clamp((y1 - q.y) / (y1 - y0), 0., 1.);                // 0 at the far bank .. 1 near
+        float chan = sin(clamp((q.y - y0) / (y1 - y0), 0., 1.) * 3.1416);  // deepest mid-stream
+        float wash = (.55 + .45 * fbm3(vec2((q.x + flow * .6) * 3., q.y * 22.))) * chan;
+        col = mix(col, inkAt(.08), .17 * wash * rb * clear);
+        float w = pow(near, 1.6) * 19. + .3 * sin(q.x * 6. + flow * 1.1) * near;
+        float lane = floor(w), f = fract(w);
+        float line = exp(-pow((f - .5) / .1, 2.));
+        float dash = smoothstep(.5, .78, vn(vec2((q.x + flow * (.5 + .9 * near)) * mix(4., 12., 1. - near), lane * 3.7)));
+        col = mix(col, inkAt(.5), line * dash * (.13 + .24 * near) * rb * clear);
+        float glint = smoothstep(.8, .95, vn(vec2((q.x + flow * (.7 + near)) * 9., lane * 5.1 + .5))) * (1. - line);
+        col = mix(col, paper * 1.07, glint * .35 * rb * clear * chan);
+      }
+    }
     // fishing boats drifting slowly leftward over the open water, carried a little faster by the wind;
     // the near one is largest and lowest, the far one small, pale and high near the horizon
     for (int i = 0; i < 3; i++) {
@@ -142,10 +165,12 @@ void main(){
     vec2 p = (q - vec2(asp - .647, .165)) / vec2(W, H);
     if (p.x > -.12 && p.x < 1.12 && p.y < 1.03) {
       float v = clamp(p.y, 0., 1.);
-      float g0 = wind * (.45 + .55 * n1(flow * 1.2 - .6 - v * .9));
-      float bend = (.030 * g0 + .004 * sin(t * .8)) * v * v
-                 + .012 * wind * v * v * (fbm3(vec2(v * 7. - flow * 2.5, 1.3)) - .5)
-                 + .0015 * wind * v * sin(t * 3.1 + v * 23.);
+      // a pine is stiff: the trunk stays put and only the crown sways, as one piece, slowly; a gust
+      // reaches the higher boughs a moment later, and the needle pads flutter a little in it
+      float sway = smoothstep(.28, 1., v);
+      float g0 = wind * (.5 + .5 * n1(flow * .7 - v * .45));
+      float bend = (.017 * g0 + .0028 * sin(t * .5)) * sway * sway
+                 + .0011 * wind * sway * sin(t * 1.6 + v * 3.5);
       vec2 tc = vec2(p.x + bend / W, 1. - p.y);
       if (tc.x > 0. && tc.x < 1. && tc.y > 0. && tc.y < 1.) {
         float d = texture2D(uPine, tc).r;

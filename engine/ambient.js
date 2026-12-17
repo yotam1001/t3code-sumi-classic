@@ -2,11 +2,9 @@
 
    - Music. When "Sync minimap to system audio" is on (Settings > Appearance), Classic measures the
      computer's sound in six bands and writes them as --beat-0 .. --beat-5 on the minimap. This reads
-     them into window.__sumiMusic = { bass, mid, high, level, onset } for the painting, and onto <html>
-     as --sumi-bass / --sumi-mid / --sumi-high / --sumi-music for the theme's CSS.
+     them into window.__sumiMusic = { bass, mid, high, level, onset } for the painting.
    - Plum petals. Now and then a petal comes loose from the plum on the scroll and drifts down to the
      lower roller. With music playing, petals fall on the beat.
-   - Fresh ink. A message that arrives while you watch soaks into the paper instead of popping in.
 
    Everything is skipped when the system asks for reduced motion, and only runs while Sumi is the theme. */
 ;(() => {
@@ -19,13 +17,14 @@
     const music = window.__sumiMusic = { bass: 0, mid: 0, high: 0, level: 0, onset: 0 };
 
     // ---- music: six band levels in .333 .. .873 (Classic's own scale), back to 0 .. 1
-    let meter = null, prevMid = 0, prevBass = 0, lastCss = '';
+    let meter = null, seek = 0, prevMid = 0, prevBass = 0;
     const band = (n) => {
       const v = parseFloat(meter.style.getPropertyValue('--beat-' + n));
       return Number.isFinite(v) ? Math.max(0, Math.min(1, (v - .333) / .54)) : 0;
     };
     function readMusic(dt) {
-      if (!meter || !meter.isConnected || !meter.hasAttribute('data-system-audio')) meter = document.querySelector('[data-system-audio]');
+      if (meter && (!meter.isConnected || !meter.hasAttribute('data-system-audio'))) meter = null;
+      if (!meter && (seek -= dt) <= 0) { seek = 1; meter = document.querySelector('[data-system-audio]'); }   // look for the meter once a second, not every frame
       let bass = 0, mid = 0, high = 0;
       if (meter) { bass = (band(0) + band(1)) / 2; mid = (band(2) + band(3)) / 2; high = (band(4) + band(5)) / 2; }
       const k = 1 - Math.exp(-dt * 14), slow = 1 - Math.exp(-dt * 1.2);
@@ -36,14 +35,6 @@
       // an onset: the bass or mids jump well above where they just were (a drum hit, a strummed chord)
       music.onset = Math.max(0, bass - prevBass - .18) + Math.max(0, mid - prevMid - .2);
       prevBass = bass; prevMid = mid;
-      const css = [music.bass, music.mid, music.high, music.level].map(v => v.toFixed(2)).join();
-      if (css !== lastCss) {
-        lastCss = css;
-        root.style.setProperty('--sumi-bass', music.bass.toFixed(2));
-        root.style.setProperty('--sumi-mid', music.mid.toFixed(2));
-        root.style.setProperty('--sumi-high', music.high.toFixed(2));
-        root.style.setProperty('--sumi-music', music.level.toFixed(2));
-      }
     }
 
     // ---- plum petals over the painted branch at the foot of the scroll
@@ -88,42 +79,21 @@
       a.onfinish = () => { p.remove(); live = Math.max(0, live - 1); };
     }
 
-    // ---- fresh ink on rows that arrive while the thread is open
-    let threadKey = location.hash, threadSince = performance.now();
-    const fresh = new MutationObserver(list => {
-      if (!active() || calm.matches) return;
-      if (location.hash !== threadKey) { threadKey = location.hash; threadSince = performance.now(); return; }
-      if (performance.now() - threadSince < 2000) return;              // the thread itself is still loading
-      const rows = [];
-      for (const m of list) for (const n of m.addedNodes) {
-        if (n.nodeType !== 1) continue;
-        if (n.hasAttribute('data-timeline-row-kind')) rows.push(n);
-        else rows.push(...n.querySelectorAll?.('[data-timeline-row-kind]') ?? []);
-      }
-      if (!rows.length || rows.length > 2) return;                       // many at once is a scroll or a load, not news
-      for (const r of rows) {
-        const all = document.querySelectorAll('[data-timeline-row-kind]');
-        if (all[all.length - 1] !== r && all[all.length - 2] !== r) continue;
-        r.setAttribute('data-sumi-fresh', '');
-        setTimeout(() => r.removeAttribute('data-sumi-fresh'), 1400);
-      }
-    });
-    fresh.observe(document.body, { childList: true, subtree: true });
-
+    // 20 times a second is enough: Classic updates its meter every 40 ms, and petals animate on their own
     let last = performance.now();
-    function tick(now) {
-      const dt = Math.min(.1, (now - last) / 1000); last = now;
-      if (active()) {
+    function tick() {
+      const now = performance.now(), dt = Math.min(.2, (now - last) / 1000); last = now;
+      if (active() && !document.hidden) {
         readMusic(dt);
-        if (!calm.matches && !document.hidden) {
+        if (!calm.matches) {
           nextPetal -= dt * (1 + 2.5 * music.level);
           if (nextPetal <= 0) { dropPetal(false); nextPetal = 7 + Math.random() * 9; }
           if (music.onset > .05 && now - lastBeatPetal > 650) { lastBeatPetal = now; dropPetal(true); }
         }
-      } else if (bed) { bed.remove(); bed = null; live = 0; }
-      requestAnimationFrame(tick);
+      } else if (!active() && bed) { bed.remove(); bed = null; live = 0; }
+      setTimeout(tick, document.hidden ? 1000 : 50);
     }
-    requestAnimationFrame(tick);
+    tick();
   } catch (e) {
     console.warn('Sumi ambience failed', e);
   }
