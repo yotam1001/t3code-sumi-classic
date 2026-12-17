@@ -256,14 +256,99 @@
 [data-settings-pane] [data-slot='settings-group'] > * { border-color: #2a211824 !important; }
 [data-settings-pane] [role='switch'][data-checked] { background-color: #a8462f !important; }
 [data-settings-pane] [role='switch'][data-unchecked] { background-color: #2a211833 !important; }
-/* Usage opens on top of the chat: one plain, solid sheet of the same paper as the rest of the app,
-   so the conversation never shows through. The layout itself is left as the app draws it. */
+/* Usage is a ledger page in the Sumi hand: solid paper (the chat never shows through), a vermilion
+   seal by the serif title, section names set small in vermilion, thin ink meters with a vermilion
+   pace mark, figures in the serif, the providers in the painting's colours, and a double rule above
+   the total. */
 [data-usage-pane][data-workspace-area] {
   background-color: #e9e0cb !important; background-image: var(--og-washi) !important; opacity: 1 !important;
+  --u-ink: #2a2118; --u-ink-soft: #2a211899; --u-muted: #6b5d4c; --u-rule: #2a21181f; --u-red: #a8462f;
+  --u-serif: 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif;
+  --u-display: 'Sitka Display', 'Sitka Heading', 'Sitka Text', Georgia, serif;
+  --usage-line: var(--u-rule); --usage-grid: #2a211812; --usage-track: #2a211812;
+}
+/* Title bar: a vermilion seal and the word, over a brushed rule that fades at both ends. */
+[data-usage-pane] > header { position: relative; height: 64px; }
+[data-usage-pane] > header::after {
+  content: ''; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #2a211840 12%, #2a211833 88%, transparent);
 }
 [data-usage-pane] [data-usage-title] {
-  font-family: 'Sitka Heading', 'Sitka Subheading', 'Sitka Text', 'Iowan Old Style', Palatino, Georgia, serif !important;
-  color: #8f3a27 !important; letter-spacing: .02em;
+  display: inline-flex; align-items: center; gap: 12px;
+  font: 500 22px/1 var(--u-display) !important; color: var(--u-ink) !important; letter-spacing: .03em;
+}
+[data-usage-pane] [data-usage-title]::before {
+  content: '\7528'; display: grid; place-items: center; width: 26px; height: 26px; flex: none;
+  font: 600 16px/1 'Yu Mincho', 'MS Mincho', serif; color: #ece2cc; background: var(--u-red);
+  border-radius: 3px; transform: rotate(-3deg); opacity: .9;
+  box-shadow: inset 0 0 0 2px var(--u-red), inset 0 0 0 3px #ece2cc66;
+}
+[data-usage-pane] > header :is(button, [role='combobox']) { color: var(--u-ink-soft); font-family: var(--u-serif); }
+[data-usage-pane] > header :is(button, [role='combobox']):hover { background: #2a211810 !important; color: var(--u-ink); }
+
+/* Sections carry their own names, set small in vermilion, with a hairline running out to the margin. */
+[data-usage-pane] [data-usage-column] { padding-top: 18px; }
+[data-usage-pane] [data-usage-section] { border-top: 0 !important; padding-top: 0 !important; margin-top: 30px; }
+[data-usage-pane] [data-usage-section]:first-child { margin-top: 6px; }
+[data-usage-pane] [data-usage-section][aria-label]::before {
+  content: attr(aria-label); display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+  font: 600 11px/1 var(--u-serif); letter-spacing: .22em; text-transform: uppercase; color: var(--u-red);
+}
+[data-usage-pane] [data-usage-section][aria-label] { position: relative; }
+[data-usage-pane] [data-usage-section][aria-label]::before {
+  background: linear-gradient(var(--u-rule), var(--u-rule)) no-repeat right center / calc(100% - 92px) 1px;
+}
+
+/* Limits: names and figures in the serif, thin ink tracks, a vermilion mark for the pace. */
+[data-usage-pane] [data-usage-meter-row] { border-bottom: 1px dotted #2a211826; padding: 4px 0 6px; }
+[data-usage-pane] [data-usage-meter-row]:last-child { border-bottom: 0; }
+[data-usage-pane] :is([data-usage-meter-name], [data-usage-row-name]) { font-family: var(--u-serif); color: var(--u-muted) !important; }
+[data-usage-pane] [data-usage-meter-figure] { font: 500 26px/1.1 var(--u-display); font-variant-numeric: lining-nums tabular-nums; }
+[data-usage-pane] [data-usage-meter-figure] small { font-family: var(--u-serif); font-size: 12px; font-style: italic; color: var(--u-muted); }
+[data-usage-pane] [data-usage-meter] { align-self: center; height: 10px !important; overflow: visible; }
+[data-usage-pane] [data-usage-segment] {
+  height: 10px !important; min-height: 0 !important; overflow: visible !important; position: relative;
+  background: #2a211812 !important; border-radius: 5px !important; box-shadow: inset 0 1px 1px #2a21180f;
+}
+[data-usage-pane] [data-usage-fill] {
+  height: 100% !important; border-radius: 5px !important;
+  background: linear-gradient(90deg, #2a2118b3, #2a21188c 70%, #2a211866) !important;
+}
+[data-usage-pane] [data-usage-segment-label] {
+  position: absolute !important; inset: auto auto 14px 0 !important; height: auto !important; width: auto !important;
+  font: italic 12px/1 var(--u-serif); color: var(--u-muted) !important; gap: 6px;
+}
+[data-usage-pane] [data-usage-tag] { background: transparent !important; padding: 0 !important; color: var(--u-ink-soft) !important; font-style: normal; }
+[data-usage-pane] [data-usage-pace] { background: var(--u-red) !important; width: 2px !important; height: 18px !important; top: 50% !important; transform: translateY(-50%); border-radius: 1px; }
+[data-usage-pane] [data-usage-meter-reset-time] { font-family: var(--u-serif); }
+[data-usage-pane] [data-usage-muted] { font-family: var(--u-serif); font-style: italic; }
+
+/* Spend: three figures set like a ledger heading, the chosen one underlined in vermilion. */
+[data-usage-pane] [data-usage-stat-figure] { font: 500 28px/1.1 var(--u-display); font-variant-numeric: lining-nums tabular-nums; }
+[data-usage-pane] [data-usage-stat-label] { font-family: var(--u-serif); font-style: italic; color: var(--u-muted) !important; }
+[data-usage-pane] [data-usage-stat-pick] { position: relative; }
+[data-usage-pane] [data-usage-stat-pick][aria-pressed='true']::after {
+  content: ''; position: absolute; left: 6px; right: 6px; bottom: -4px; height: 2px; border-radius: 1px; background: var(--u-red); opacity: .85;
+}
+[data-usage-pane] [data-usage-chart] { margin-top: 10px; }
+[data-usage-pane] :is([data-usage-chart-axis], [data-usage-chart-ticks]) { font-family: var(--u-serif); color: var(--u-muted) !important; }
+
+/* The three providers in the painting's own colours: vermilion, sumi ink and indigo cloth. */
+[data-usage-pane] path[fill='#d97757'] { fill: #a8462f !important; }
+[data-usage-pane] path[stroke='#d97757'] { stroke: #a8462f !important; }
+[data-usage-pane] path[fill='#8c7bd1'] { fill: #3e5470 !important; }
+[data-usage-pane] path[stroke='#8c7bd1'] { stroke: #3e5470 !important; }
+[data-usage-pane] [style*='217, 119, 87'] { background: #a8462f !important; }
+[data-usage-pane] [style*='140, 123, 209'] { background: #3e5470 !important; }
+
+/* Provider rows: a ledger with dotted leaders and a double rule above the total. */
+[data-usage-pane] [data-usage-rows] { margin-top: 18px; }
+[data-usage-pane] [data-usage-row] { border-bottom: 1px dotted #2a211826; }
+[data-usage-pane] [data-usage-row-bar] { height: 4px !important; background: #2a211810 !important; border-radius: 2px; }
+[data-usage-pane] [data-usage-row-value] { font-family: var(--u-serif); font-variant-numeric: lining-nums tabular-nums; }
+[data-usage-pane] [data-usage-total-row] {
+  border-top: 3px double #2a211840 !important; border-bottom: 0; margin-top: 2px;
+  font-family: var(--u-serif); font-weight: 600; color: var(--u-ink);
 }
 [data-issue-row]:hover, [data-preview-row]:hover { background: #2a211812 !important; }
 
