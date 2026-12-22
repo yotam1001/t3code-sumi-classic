@@ -47,6 +47,8 @@ What this fork changes, compared with Sumi:
 
 A dark theme in which every conversation is a cloth on a loom. The first punched cards controlled Jacquard looms, so your messages are punched cards too.
 
+![Jacquard in T3 Code](media/jacquard.png)
+
 - Each thread weaves its own cloth: one of five dye palettes and nine geometric motifs, with the thread's title woven in as lettering.
 - While the agent works, the shuttle flies and the cloth grows. When it stops, the loom rests.
 - Your messages are manila cards. The holes are the message's real bytes. Each one you send is also woven into the cloth.
