@@ -15,7 +15,7 @@ python frontend.py                 # install Sumi into the Classic frontend fold
 python frontend.py autostart on    # put Sumi back automatically after every Classic update
 ```
 
-Then pick **Sumi** in T3 Code's theme menu. T3 Code reloads by itself whenever the theme is installed.
+This installs two themes, **Sumi** and **Jacquard**. Pick either one in T3 Code's theme menu. T3 Code reloads by itself whenever the theme is installed.
 
 | Command | What it does |
 | --- | --- |
@@ -39,8 +39,21 @@ What this fork changes, compared with Sumi:
 - Questions from an agent and the background-task tray open on solid paper above the composer.
 - The painting's empty lower-left corner is signed with a brushed inscription, 松風入夢 ("wind in the pines enters the dream"), and a vermilion seal.
 - Section names have their own pigment: vermilion for "Needs you", indigo for "Working", pine for "Idle", ochre for "Pinned", wisteria for "Snoozed".
+- The sun follows your clock: after dark it becomes a full moon, its seas washed on in ink from NASA's public-domain map of the real Moon, with brushed cloud drifting across.
 - Music. Turn on Settings > Appearance > "Sync minimap to system audio" and the painting listens: a song's swell is a breeze through the pine and the mist, the bass sends rings out over the water from the boats and rocks them, and plum petals fall from the branch on the scroll on the beat.
 - Quiet motion, all left out when Windows asks for reduced motion: a message that arrives while you watch soaks into the paper like wet ink, plum petals drift down the scroll now and then, section underlines are brushed in, the selected thread's mark bleeds down, the inscription is written top to bottom and the seal pressed when a conversation opens, and the send button presses like a seal.
+
+## Jacquard
+
+A dark theme in which every conversation is a cloth on a loom. The first punched cards controlled Jacquard looms, so your messages are punched cards too.
+
+- Each thread weaves its own cloth: one of five dye palettes and nine geometric motifs, with the thread's title woven in as lettering.
+- While the agent works, the shuttle flies and the cloth grows. When it stops, the loom rests.
+- Your messages are manila cards. The holes are the message's real bytes. Each one you send is also woven into the cloth.
+- With "Sync minimap to system audio" on, the bare warp threads vibrate like strings, bass on one side and treble on the other.
+- Replies, menus, dialogs and settings sit on solid felt. With animations off, the cloth stays still.
+
+There are no pictures in it: the pattern is computed one thread at a time (`jacquard/scene.js`).
 
 Everything below is the original Sumi README; `install.py` still installs Sumi into T3 Code's built-in interface.
 

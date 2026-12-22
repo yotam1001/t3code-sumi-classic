@@ -18,7 +18,6 @@ appends the same stylesheet and scene engine to the folder's main stylesheet and
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -97,9 +96,7 @@ def apply(root):
         temp = path.with_name(path.name + '.sumi-tmp')
         temp.write_bytes(data)
         temp.replace(path)
-    install.MENU.parent.mkdir(parents=True, exist_ok=True)
-    if not install.MENU.exists():
-        shutil.copyfile(install.ROOT / 'sumi' / 'menu-entry.json', install.MENU)
+    install.add_menu_entries(overwrite=False)
     reload_app(root)
     log(f'Sumi installed in {root}.')
 

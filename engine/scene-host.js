@@ -1,7 +1,7 @@
 /* T3 Orbital Glass scene host. Live, generative theme scenes (WebGL / canvas) behind the UI.
    A theme registers a factory with __ogScenes.register(id, factory). The host runs it only while
-   <html data-theme-id> matches, pauses when the window is hidden, caps the frame rate, renders a
-   single still frame when Windows "Show animations" is off, and feeds every scene live signals:
+   <html data-theme-id> matches, pauses when the window is hidden, caps the frame rate, holds
+   still (one unchanging frame a second) when Windows "Show animations" is off, and feeds every scene live signals:
      s.working  0..1  this thread's agent is working (eased)
      s.busy     0..1  any agent is working
      s.typing   0..1  you are typing in the composer (decays)
@@ -113,7 +113,7 @@
         // unfocused window gets a slow trickle, and a list or settings page (painting faded or covered)
         // gets one frame a second
         const page = root.getAttribute('data-sumi-view') === 'page';
-        const want = page ? 1 : !document.hasFocus() ? Math.min(10, fps) : (scene.fpsFor ? scene.fpsFor(s) : fps);
+        const want = page || reduced.matches ? 1 : !document.hasFocus() ? Math.min(10, fps) : (scene.fpsFor ? scene.fpsFor(s) : fps);
         if (now - run.last < 1000 / want - 2) return;
         const dt = Math.min(.12, (now - (run.last || now)) / 1000);
         run.last = now;
@@ -126,8 +126,7 @@
         }
         ease(dt);
         s.t += reduced.matches ? 0 : dt;
-        try { scene.frame(s.t, dt, s); } catch (e) { console.warn('Orbital Glass scene error', e); stop(); }
-        if (reduced.matches) { run.stopped = true; cancelAnimationFrame(run.raf); }
+        try { scene.frame(s.t, reduced.matches ? 0 : dt, s); } catch (e) { console.warn('Orbital Glass scene error', e); stop(); }
       };
       run.raf = requestAnimationFrame(frame);
     }

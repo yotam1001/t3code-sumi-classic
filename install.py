@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 THEME_ID = 'sumi'
+THEMES = ('sumi', 'jacquard')   # each has theme.css, scene.js and menu-entry.json in its own folder
 MAC = sys.platform == 'darwin'
 
 
@@ -154,14 +155,24 @@ def scope_css(css, theme_id):
 
 
 def build():
-    css = (ROOT / 'sumi' / 'theme.css').read_text(encoding='utf-8')
-    theme = MARKER.decode() + ' https://github.com/yotam1001/t3code-sumi */\n' + scope_css(css, THEME_ID) + '\n/* End T3 Sumi theme */\n'
-    scene = (ROOT / 'sumi' / 'scene.js').read_text(encoding='utf-8')
-    engine = (ROOT / 'engine' / 'scene-host.js').read_text(encoding='utf-8') + '\n' + \
-        (ROOT / 'engine' / 'route-view.js').read_text(encoding='utf-8') + '\n' + \
-        (ROOT / 'engine' / 'ambient.js').read_text(encoding='utf-8') + \
-        '\ntry {\n' + scene + '\n} catch (e) { console.warn("Sumi scene", e); }\n'
+    """One stylesheet and one script holding every theme; each is active only while it is picked."""
+    read = lambda *parts: ROOT.joinpath(*parts).read_text(encoding='utf-8')
+    theme = MARKER.decode() + ' https://github.com/yotam1001/t3code-sumi */\n'
+    engine = '\n'.join(read('engine', f) for f in ('scene-host.js', 'route-view.js', 'ambient.js'))
+    for theme_id in THEMES:
+        theme += scope_css(read(theme_id, 'theme.css'), theme_id) + '\n'
+        engine += '\ntry {\n' + read(theme_id, 'scene.js') + f'\n}} catch (e) {{ console.warn("{theme_id} scene", e); }}\n'
+    theme += '/* End T3 Sumi theme */\n'
     return theme.encode('utf-8'), engine.encode('utf-8')
+
+
+def add_menu_entries(overwrite=True):
+    """Themes show up in T3 Code's theme menu through a small colors-only file each."""
+    MENU.parent.mkdir(parents=True, exist_ok=True)
+    for theme_id in THEMES:
+        target = MENU.with_name(theme_id + '.json')
+        if overwrite or not target.exists():
+            shutil.copyfile(ROOT / theme_id / 'menu-entry.json', target)
 
 
 # --- archive ----------------------------------------------------------------------------
@@ -264,7 +275,8 @@ def main():
         if t3_running():
             raise SystemExit('Quit T3 Code first, then run restore again.')
         shutil.copyfile(backup, ARCHIVE)
-        MENU.unlink(missing_ok=True)
+        for theme_id in THEMES:
+            MENU.with_name(theme_id + '.json').unlink(missing_ok=True)
         print('Original T3 Code restored and Sumi removed from the theme menu.')
         return
 
@@ -332,8 +344,7 @@ def main():
         raise SystemExit('T3 Code has its files locked. Quit it fully and run install.py again; nothing was changed.')
     MANIFEST.write_text(json.dumps({'backup': str(backup), 'originalSha256': digest(original),
                                     'patchedSha256': digest(result), 'themeSha256': revision}, indent=2))
-    MENU.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ROOT / 'sumi' / 'menu-entry.json', MENU)
+    add_menu_entries()
     print('Sumi installed. ' + ('Restart' if MAC else 'Open') + ' T3 Code and pick "Sumi" in its theme menu.')
 
 

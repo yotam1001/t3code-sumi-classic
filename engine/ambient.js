@@ -13,8 +13,9 @@
     window.__sumiAmbient = true;
     const root = document.documentElement;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const active = () => root.getAttribute('data-theme-id') === 'sumi';
-    const music = window.__sumiMusic = { bass: 0, mid: 0, high: 0, level: 0, onset: 0 };
+    const active = () => root.getAttribute('data-theme-id') === 'sumi';          // petals and all
+    const listening = () => active() || root.getAttribute('data-theme-id') === 'jacquard';   // the loom only borrows the music
+    const music = window.__sumiMusic = { bass: 0, mid: 0, high: 0, level: 0, onset: 0, bands: [0, 0, 0, 0, 0, 0] };
 
     // ---- music: six band levels in .333 .. .873 (Classic's own scale), back to 0 .. 1
     let meter = null, seek = 0, prevMid = 0, prevBass = 0;
@@ -26,6 +27,7 @@
       if (meter && (!meter.isConnected || !meter.hasAttribute('data-system-audio'))) meter = null;
       if (!meter && (seek -= dt) <= 0) { seek = 1; meter = document.querySelector('[data-system-audio]'); }   // look for the meter once a second, not every frame
       let bass = 0, mid = 0, high = 0;
+      for (let n = 0; n < 6; n++) music.bands[n] += ((meter ? band(n) : 0) - music.bands[n]) * (1 - Math.exp(-dt * 14));
       if (meter) { bass = (band(0) + band(1)) / 2; mid = (band(2) + band(3)) / 2; high = (band(4) + band(5)) / 2; }
       const k = 1 - Math.exp(-dt * 14), slow = 1 - Math.exp(-dt * 1.2);
       music.bass += (bass - music.bass) * k; music.mid += (mid - music.mid) * k; music.high += (high - music.high) * k;
@@ -83,14 +85,15 @@
     let last = performance.now();
     function tick() {
       const now = performance.now(), dt = Math.min(.2, (now - last) / 1000); last = now;
-      if (active() && !document.hidden) {
+      if (listening() && !document.hidden) {
         readMusic(dt);
-        if (!calm.matches) {
+        if (active() && !calm.matches) {
           nextPetal -= dt * (1 + 2.5 * music.level);
           if (nextPetal <= 0) { dropPetal(false); nextPetal = 7 + Math.random() * 9; }
           if (music.onset > .05 && now - lastBeatPetal > 650) { lastBeatPetal = now; dropPetal(true); }
         }
-      } else if (!active() && bed) { bed.remove(); bed = null; live = 0; }
+      }
+      if (!active() && bed) { bed.remove(); bed = null; live = 0; }
       setTimeout(tick, document.hidden ? 1000 : 50);
     }
     tick();

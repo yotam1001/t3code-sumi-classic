@@ -1,0 +1,192 @@
+/* Jacquard: the weaving room. The cloth on the loom is the scene (scene.js); everything you read lies on
+   top of it as felt, manila card, or woven tape. One rule: a card is never busier than its text. */
+:root {
+  color-scheme: dark !important;
+  --jq-felt: #14241e; --jq-felt-2: #1a2d26; --jq-felt-3: #22382f; --jq-pit: #0d1914;
+  --jq-bone: #ece3cf; --jq-bone-2: #a9b5a6; --jq-line: #ece3cf1f;
+  --jq-saffron: #e9b04a; --jq-madder: #d9573c; --jq-teal: #6fb5aa; --jq-manila: #e9d9b1; --jq-card-ink: #1c2a23;
+  --jq-display: 'Bahnschrift', 'DIN Alternate', 'Arial Narrow', system-ui, sans-serif;
+  /* woven tape: a small two-colour twill, used wherever cloth has an edge */
+  --jq-tape:
+    repeating-linear-gradient(135deg, #0000 0 3px, #0006 3px 4px),
+    repeating-linear-gradient(to bottom, #a83c29 0 18px, #14241e 18px 20px, #c08a35 20px 25px, #14241e 25px 27px, #cfc3a6 27px 30px, #14241e 30px 32px, #c08a35 32px 37px, #14241e 37px 39px);
+  /* felt: a very soft nap */
+  --jq-nap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .9 0 0 0 .09 -.02'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+.og-scene { transition: opacity .5s ease !important; }
+html[data-sumi-view='page'] .og-scene { opacity: .2 !important; }
+::selection { background: #e9b04a59; }
+
+/* ---- Sidebar: the finished cloth beam. Dark felt, bound down its right edge with woven tape. */
+[data-slot='sidebar-inner'] {
+  position: relative; padding-right: 9px !important; border-right: 0 !important;
+  background: var(--jq-nap), linear-gradient(#152620, #101d18) !important;
+  box-shadow: 6px 0 22px #0008 !important;
+}
+[data-slot='sidebar-inner']::after {
+  content: ''; position: absolute; inset: 0 0 0 auto; width: 9px; pointer-events: none;
+  background: var(--jq-tape); box-shadow: inset 1px 0 0 #0007, inset -1px 0 0 #0007;
+}
+/* section names are garment labels: a short woven tab in the section's own yarn */
+[data-sidebar-row^='shelf:'] { font-family: var(--jq-display); letter-spacing: .02em; color: var(--jq-shelf, #ece3cf) !important; position: relative; }
+[data-sidebar-row^='shelf:']::after {
+  content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; pointer-events: none; opacity: .75;
+  background: repeating-linear-gradient(90deg, var(--jq-shelf, #ece3cf) 0 7px, transparent 7px 11px);
+  mask-image: linear-gradient(90deg, #000 30%, transparent);
+}
+[data-sidebar-row='shelf:needs'] { --jq-shelf: #f08a6e; }
+[data-sidebar-row='shelf:working'] { --jq-shelf: #e9b04a; }
+[data-sidebar-row='shelf:idle'] { --jq-shelf: #7fc0b4; }
+[data-sidebar-row='shelf:pinned'] { --jq-shelf: #e3cf9c; }
+[data-sidebar-row='shelf:snoozed'] { --jq-shelf: #c99aa6; }
+/* the chosen thread is tacked down with a running stitch */
+[data-thread-item] :is([aria-current='page'], [data-active='true']) {
+  background: #ece3cf12 !important; box-shadow: none !important; border-radius: 5px !important;
+  outline: 1.5px dashed #e9b04aa6 !important; outline-offset: -4px;
+}
+[data-sidebar-usage-limit-warning] { background: #e9b04a1f !important; color: #f3dca6 !important; border-radius: 5px !important; }
+
+/* ---- Replies: a panel of felt with a woven selvedge down the left side. */
+:is([aria-label='Conversation'], [data-message-role='assistant']) .chat-markdown:not([data-message-role='user'] *) {
+  position: relative; margin: 4px 0 10px; padding: 20px 28px 22px 38px !important;
+  background: var(--jq-nap), var(--jq-felt) !important;
+  border: 0 !important; border-radius: 4px 8px 8px 4px !important;
+  box-shadow: 0 0 0 1px #ece3cf17, 0 10px 26px #0006 !important;
+  font-size: 15px; line-height: 1.65; color: var(--jq-bone);
+}
+:is([aria-label='Conversation'], [data-message-role='assistant']) .chat-markdown:not([data-message-role='user'] *)::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 11px; pointer-events: none;
+  background: var(--jq-tape); border-radius: 4px 0 0 4px; box-shadow: inset -1px 0 0 #0009;
+}
+.chat-markdown :is(h1, h2, h3, h4) { font-family: var(--jq-display) !important; font-weight: 600 !important; color: #f6eeda !important; letter-spacing: .005em; }
+.chat-markdown strong { color: #fff7e3 !important; }
+.chat-markdown a { color: #f0c063 !important; text-decoration-color: #e9b04a66 !important; }
+.chat-markdown li::marker { color: var(--jq-saffron); }
+.chat-markdown blockquote { border-left: 0 !important; padding-left: 16px !important; color: #cdd3c2 !important; background: repeating-linear-gradient(to bottom, var(--jq-madder) 0 8px, transparent 8px 13px) left / 2px 100% no-repeat; }
+.chat-markdown :not(pre) > code { background: #ece3cf14 !important; border: 1px solid #ece3cf1c; color: #f3d08a !important; }
+/* code is drafted on point paper, the squared paper a weaver plans a pattern on */
+.chat-markdown pre {
+  border: 1px solid #ece3cf1c !important; border-radius: 5px !important;
+  background:
+    linear-gradient(#ece3cf0a 1px, transparent 1px) 0 0 / 100% 40px,
+    linear-gradient(90deg, #ece3cf0a 1px, transparent 1px) 0 0 / 40px 100%,
+    linear-gradient(#ece3cf05 1px, transparent 1px) 0 0 / 100% 8px,
+    linear-gradient(90deg, #ece3cf05 1px, transparent 1px) 0 0 / 8px 100%, var(--jq-pit) !important;
+}
+
+/* ---- Your messages: punched cards. Manila stock, one corner cut, and along the top the holes that spell
+   the message, a column for each byte (made in scene.js; the card is plain until they arrive). */
+:is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) {
+  position: relative; border: 0 !important; border-radius: 4px !important; min-width: 180px; color: var(--jq-card-ink) !important;
+  padding: 52px 20px 14px 22px !important;
+  background:
+    var(--jq-holes, linear-gradient(#0000, #0000)) 22px 12px / auto 32px no-repeat,
+    linear-gradient(#1c2a2333, #1c2a2333) 0 48px / 100% 1px no-repeat,
+    linear-gradient(135deg, #0000 13px, #e9d9b1 13.6px) !important;
+  filter: drop-shadow(0 5px 9px #0007);
+}
+:is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) :is(p, li, span, strong, em, div) { color: var(--jq-card-ink) !important; }
+:is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) :is(a, code) { color: #8a2f1c !important; }
+:is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) code { background: #1c2a2317 !important; border-color: #1c2a2326 !important; }
+:is([data-user-message-bubble], [data-message-role='user'] .rounded-2xl.text-message-foreground[class*='max-w-']) svg { color: #4c5a4c !important; }
+/* a message from another agent is a plain strip of card, folded to one line */
+[data-message-role='user'] [data-user-message-attribution='agent'] [data-user-message-bubble][data-user-message-bubble] {
+  padding: 3px 8px 3px 14px !important; background: linear-gradient(135deg, #0000 8px, #d5cba9 8.6px) !important;
+}
+[aria-label='Conversation'] [data-user-message-attribution='agent'] button[aria-expanded] { background: transparent !important; box-shadow: none !important; }
+
+/* ---- Work rows and status lines: short lengths of tape, so nothing is written on bare cloth. */
+:is([data-timeline-row-kind='work'], [data-timeline-row-kind='work-live'], [data-timeline-row-kind='thinking'], [data-timeline-row-kind='viewed-images']) {
+  background: #14241ef5; border-left: 3px solid var(--jq-saffron); border-radius: 4px; box-shadow: 0 0 0 1px #ece3cf14, 0 4px 12px #0005; font-size: 12.5px;
+}
+[data-timeline-row-kind='work-live'] { width: fit-content; max-width: 100%; }
+[data-timeline-row-kind='work-toggle'] button,
+[data-timeline-row-kind='working'] .border-b,
+[data-timeline-row-kind='context-compaction'] > *,
+[data-timeline-row-kind='turn-fold'] > *,
+[data-timeline-row-kind='attempt-fold'] > * {
+  width: fit-content; max-width: 100%; border: 0 !important; border-left: 3px solid #e9b04ab3 !important; border-radius: 4px !important;
+  background: #14241ef5 !important; color: #cfd6c6 !important; box-shadow: 0 0 0 1px #ece3cf14, 0 4px 12px #0005 !important; padding: 2px 10px !important;
+}
+:is([data-timeline-row-kind='work-live'], [data-timeline-row-kind='turn-fold'], [data-timeline-row-kind='work'], [data-timeline-row-kind='thinking']) button[aria-expanded] { background: transparent !important; box-shadow: none !important; }
+[data-timeline-row-kind='html-render'] iframe { background: var(--jq-felt) !important; border-radius: 6px !important; }
+/* copy, fork, reply and the time: a small felt tag under the message */
+[data-message-role='assistant'] div:has(> time), [data-message-role='user'] div:has(> time) {
+  width: fit-content; padding: 2px 10px; background: #14241ef5; border-radius: 4px; box-shadow: 0 0 0 1px #ece3cf14;
+}
+
+/* ---- Composer: a felt patch stitched on by hand; the stitches turn saffron when you write. */
+[data-slot='composer-shell'] { background: #101d18; border-radius: 16px; box-shadow: 0 0 0 1px #ece3cf1c, 0 14px 34px #0008; }
+[data-slot='composer-host'] { background-color: var(--jq-felt-2) !important; background-image: var(--jq-nap) !important; border-color: transparent !important; box-shadow: none !important; }
+[data-slot='composer-host']::after {
+  content: '' !important; position: absolute !important; inset: 4px !important; border-radius: 12px !important; pointer-events: none !important;
+  border: 1.5px dashed #ece3cf38 !important; background: none !important; box-shadow: none !important; opacity: 1 !important; transition: border-color .2s ease;
+}
+[data-slot='composer-host']:focus-within::after { border-color: #e9b04acc !important; }
+/* send: a horn button, sewn on. The arrow stays an arrow. */
+[data-chat-composer-form] button[type='submit'] {
+  clip-path: circle(50%); color: #1b2119 !important; border: 0 !important;
+  background: radial-gradient(circle at 36% 28%, #ffe0a0, #e9b04a 45%, #b97a22) !important;
+  box-shadow: inset 0 0 0 2.5px #e9b04a, inset 0 0 0 3.5px #7a4c1259, 0 2px 4px #0008 !important;
+}
+[data-chat-composer-form] button[type='submit'] svg { color: inherit !important; stroke-width: 2.6; }
+[data-chat-composer-form] button[type='submit']:disabled { opacity: 1 !important; filter: saturate(.45) brightness(.72); }
+
+/* New thread: the question on a cloth label, tacked at both ends. */
+[data-chat-composer-stack] h1 {
+  width: fit-content; max-width: 100%; margin-inline: auto; padding: 13px 34px 14px; color: #f6eeda; font-family: var(--jq-display); letter-spacing: 0;
+  background: repeating-linear-gradient(to bottom, #e9b04a 0 6px, #0000 6px 10px) 12px 50% / 2px calc(100% - 20px) no-repeat,
+    repeating-linear-gradient(to bottom, #e9b04a 0 6px, #0000 6px 10px) calc(100% - 12px) 50% / 2px calc(100% - 20px) no-repeat, var(--jq-nap), #14241e;
+  border-radius: 4px; box-shadow: 0 0 0 1px #ece3cf1c, 0 10px 26px #0007;
+}
+[data-chat-composer-stack] [data-inline] ~ * { width: fit-content; margin: 8px auto 0; padding: 2px 12px; background: #14241ef5; border-radius: 4px; }
+[data-chat-composer-stack] [data-inline] ~ * :is(button, a, span) { color: #cfd6c6 !important; }
+
+/* ---- Everything that opens over the work is solid felt. */
+.dropdown-glass, .dialog-glass, .surface-glass:not([data-slot='composer-context-strip']), .alert-glass,
+[data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='dialog-popup'],
+[data-chat-composer-stack] [data-activity='frame'] {
+  background: var(--jq-nap), var(--jq-felt-2) !important; border-color: #ece3cf24 !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+:is([data-slot='menu-popup'], [data-slot='popover-popup'], [data-slot='select-popup'], [data-slot='dialog-popup']) { box-shadow: 0 18px 44px #000a !important; }
+[data-chat-composer-stack] [data-activity]:not([data-activity='frame']) { background: transparent !important; backdrop-filter: none !important; }
+:is([data-slot='menu-popup'], [data-slot='select-popup']) :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option']):is(:hover, [data-highlighted]) { background: #e9b04a26 !important; }
+[data-slot='tooltip-popup'] { background: var(--jq-manila) !important; color: var(--jq-card-ink) !important; border-color: transparent !important; }
+
+/* the details card: a swatch ticket, bound with tape along the top */
+[data-thread-details-card] {
+  position: relative; background: var(--jq-nap), var(--jq-felt) !important; border: 1px solid #ece3cf21 !important; border-radius: 4px 4px 10px 10px !important;
+  box-shadow: 0 10px 28px #0007 !important; overflow: clip;
+}
+[data-thread-details-card]::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #a83c29 0 18px, #14241e 18px 20px, #c08a35 20px 25px, #14241e 25px 27px, #cfc3a6 27px 30px, #14241e 30px 32px, #c08a35 32px 37px, #14241e 37px 39px);
+}
+[data-thread-details-card] :is([data-workspace-tray], [data-thread-relationships-panel]) { background: transparent !important; }
+[data-thread-details-card] :is([data-workspace-rows], [data-details-body]) { background: #ece3cf0a !important; border: 1px solid #ece3cf14 !important; box-shadow: none !important; }
+
+/* ---- Full pages (settings, usage, issues, pull requests): plain felt, taped along the top. */
+[data-workspace-area]:not([data-workspace-area='conversation'], [data-workspace-area='composer'], [data-workspace-area='sidebar'], [data-workspace-area='details']),
+[data-settings-pane][data-workspace-area], [data-usage-pane][data-workspace-area] {
+  background: var(--jq-nap), #11201a !important; opacity: 1 !important;
+}
+:is([data-settings-pane], [data-usage-pane]) :is(h1, h2, [data-usage-title], [data-usage-stat-figure], [data-usage-meter-figure]) { font-family: var(--jq-display) !important; }
+[data-settings-pane] [data-settings-list-group] { background: #ece3cf0a; border: 1px solid #ece3cf17; border-radius: 8px; }
+[data-settings-pane] [data-settings-list-link]:hover { background: #e9b04a1f !important; }
+/* usage meters are laid in weft: the filled part is a float of saffron yarn */
+[data-usage-pane] [data-usage-segment] { background: repeating-linear-gradient(90deg, #ece3cf14 0 3px, #ece3cf08 3px 6px) !important; }
+[data-usage-pane] [data-usage-fill] { background: repeating-linear-gradient(90deg, #0000 0 5px, #0004 5px 6px), linear-gradient(#f3c76f, #c98a2c) !important; }
+[data-usage-pane] [data-usage-pace] { background: var(--jq-madder) !important; }
+
+/* ---- Motion: one moment only. A card you just sent is punched from left to right. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes jq-feed { from { clip-path: inset(-30px 100% -60px -30px); } to { clip-path: inset(-30px -30px -60px -30px); } }
+  .jq-fresh { animation: jq-feed .55s steps(14) both; }
+  [data-chat-composer-form] button[type='submit'] { transition: transform .1s ease, filter .2s ease !important; }
+  [data-chat-composer-form] button[type='submit']:active:not(:disabled) { transform: scale(.9) rotate(20deg); }
+}
+
+/* The page background is see-through so the loom shows; controls that borrow it need a solid ink. */
+html[data-theme-id='jacquard'] [data-slot='switch-thumb'][data-checked] { background-color: #16221c; }
+html[data-theme-id='jacquard'], html[data-theme-id='jacquard'] body { --action-foreground: #16221c; }
